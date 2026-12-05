@@ -1,0 +1,38 @@
+import {chromium} from 'playwright-core';
+const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const url='file://'+process.cwd()+'/dist/index.html?ps=127.0.0.1:9000';
+const errs=[];
+const mk=async(n)=>{const p=await b.newPage({viewport:{width:900,height:520}});p.on('pageerror',e=>errs.push(n+' '+e.message));await p.route(/fonts\./,r=>r.abort());await p.goto(url);await p.waitForTimeout(1500);return p;};
+const h=await mk('host'), c=await mk('client'), c2=await mk('client2');
+await h.fill('#nm','Aswin'); await h.click('#bCreate'); await h.waitForTimeout(2500);
+const code=await h.evaluate(()=>window.__ok.CODE); console.log('code',code);
+await c.fill('#nm','Ravi'); await c.fill('#code',code); await c.click('#bJoin'); await c.waitForTimeout(2500);
+await c2.fill('#nm','Meera'); await c2.fill('#code',code); await c2.click('#bJoin'); await c2.waitForTimeout(9000);
+console.log('errs',errs.join(';'), 'c2msg', await c2.evaluate(()=>document.querySelector('#msg').textContent+'/'+document.querySelector('#lMsg').textContent));await h.screenshot({path:'mph.png'});console.log('host lobby:', await h.evaluate(()=>[...document.querySelectorAll('#lKids li')].map(l=>l.textContent).join(' | ')));
+console.log('client lobby:', await c.evaluate(()=>[...document.querySelectorAll('#lKids li')].map(l=>l.textContent).join(' | ')));
+await h.click('#lMaps button:nth-child(3)'); await h.waitForTimeout(1500);
+console.log('client map btn on', await c.evaluate(()=>[...document.querySelectorAll('#lMaps button')].findIndex(b=>b.classList.contains('on'))));
+await h.click('#bStart'); await h.waitForTimeout(2500);
+await h.evaluate(()=>{const o=window.__ok,G=o.G; G.first=0; o.startRound(G);}); await h.waitForTimeout(1500);
+// put Ravi by a hide and press E on the client
+const hi = await h.evaluate(()=>{const o=window.__ok,G=o.G,p=G.pl.find(q=>q.name==='Ravi'); const used=new Set(G.pl.map(q=>q.hid)); let i=0; while(used.has(i)) i++; const hd=o.HIDES[i]; p.x=hd.ex; p.z=hd.ez; p.tp++; return [i,hd.name,G.map];});
+await c.waitForTimeout(1200); await c.keyboard.press('KeyE'); await c.waitForTimeout(1500);
+console.log('hide', hi, 'ravi hid on host', await h.evaluate(()=>window.__ok.G.pl.find(q=>q.name==='Ravi').hid), 'client sees', await c.evaluate(()=>document.querySelector('#role').textContent));
+await h.evaluate(()=>{window.__ok.ff(window.__ok.G,21)}); await h.waitForTimeout(800);
+await c.keyboard.press('KeyQ'); await c.waitForTimeout(1500);
+console.log('client dbg', JSON.stringify(await c.evaluate(()=>{const o=window.__ok,V=o.V;const m=V.pl.find(p=>p.name==='Ravi');return {ph:V.ph,hid:m.hid,st:m.st,me:[o.me.wr,o.me.hr,o.me.whCd]};})));
+console.log('events', JSON.stringify(await h.evaluate(()=>window.__ok.G.ev.slice(-4))));
+await c.screenshot({path:'shots/mp_hidden.png'});
+await c.screenshot({path:'mp1.png'});
+// client moves
+const before = await h.evaluate(()=>{const p=window.__ok.G.pl.find(q=>q.name==='Ravi');return [p.x,p.z,p.st]});
+await c.keyboard.down('KeyS'); await c.waitForTimeout(2000); await c.keyboard.up('KeyS');
+await c.waitForTimeout(500);
+const after = await h.evaluate(()=>{const p=window.__ok.G.pl.find(q=>q.name==='Ravi');return [p.x,p.z,p.st]});
+const cme = await c.evaluate(()=>[window.__ok.me.x,window.__ok.me.z]);
+console.log('ravi on host before',before,'after',after,'client local',cme);
+console.log('client view phase', await c.evaluate(()=>[window.__ok.V.ph, window.__ok.V.pl.length, document.querySelector('#phT').textContent]));
+await h.evaluate(()=>{window.__ok.G.t=.2}); await h.waitForTimeout(3000);
+await c.screenshot({path:'mp2.png'});
+console.log('final names', await h.evaluate(()=>window.__ok.G.pl.map(q=>q.name+':'+q.hk.slice(0,4)+':'+q.st).join(' ')), 'c2 phase', await c2.evaluate(()=>window.__ok.V&&window.__ok.V.ph));console.log(errs.join('\n')||'no errors');
+await b.close();
