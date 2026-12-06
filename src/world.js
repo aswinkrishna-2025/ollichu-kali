@@ -15,6 +15,7 @@ export const MAPS = [
   {key: 'tharavadu', name: 'Tharavadu', ml: 'തറവാട്', base: 'mango tree', blurb: 'A big nalukettu house with eight dark rooms, a cowshed, haystacks, a well and the paddy beyond.', c1: '#ff9a4a', c2: '#6c3a5c'},
   {key: 'kayal', name: 'Kayal', ml: 'കായൽ', base: 'tamarind tree', blurb: 'A backwater village: a moored houseboat, Chinese fishing nets, upturned canoes and a tea shop.', c1: '#ffb36a', c2: '#2f5a6e'},
   {key: 'ulsavam', name: 'Ulsavam', ml: 'ഉത്സവം', base: 'banyan aalthara', blurb: 'Temple festival night: the lamp tower lit, elephants under their shed, stalls, and the long oottupura hall.', c1: '#ffcf5a', c2: '#3a1f4e'},
+  {key: 'school', name: 'Pallikkoodam', ml: 'പള്ളിക്കൂടം', base: 'jackfruit tree', blurb: 'The village school after the bell: classrooms, the assembly stage, the kanji kitchen, the school bus and the playground.', c1: '#7fd0a0', c2: '#2c4a6a'},
 ];
 
 export function heightAt(x, z) {
@@ -511,6 +512,56 @@ function houseboat(x0, z0, x1, z1) { // kettuvallam moored by the jetty; x0 side
   flame(x0 + .4, Y + 1.7, (c0 + c1) / 2); MAP.lamps.push([x0 - .2, Y + 1.8, (c0 + c1) / 2]);
 }
 
+// ---------- extra climb-in hiding props (v5) ----------
+const dirTo = (x, z, tx, tz) => { const dx = tx - x, dz = tz - z, d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
+function bharani(x, z, out) { // tall clay pickle jar, big enough to curl up inside
+  const pts = [[0, 0], [.55, 0], [.85, .35], [.95, .8], [.85, 1.25], [.5, 1.5], [.42, 1.62], [.48, 1.68], [0, 1.68]].map(p => new THREE.Vector2(p[0], p[1]));
+  put(new THREE.LatheGeometry(pts, 14), M.clay, x, 0, z); C(M.white, x, 1.6, z, .5, .05, 12);
+  colCirc(x, z, .95, false); const [ux, uz] = out; hide(x, z, x + ux * 1.9, z + uz * 1.9, 'inside the big bharani jar');
+}
+function kotta(x, z, out) { // big upturned woven basket
+  const pts = [[0, 1.35], [.6, 1.3], [1.0, 1.0], [1.2, .5], [1.25, 0]].map(p => new THREE.Vector2(p[0], p[1]));
+  put(new THREE.LatheGeometry(pts, 12), M.coir, x, 0, z, 0, srand() * 3, 0);
+  for (let k = 0; k < 4; k++) C(M.straw, x, .2 + k * .3, z, 1.22 - k * .07, .04, 12);
+  colCirc(x, z, 1.2, true); const [ux, uz] = out; hide(x, z, x + ux * 2.1, z + uz * 2.1, 'under the big kotta basket');
+}
+function woodpile(x, z, alongX, side) { // stacked firewood with a gap behind it
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 9; i++) {
+    const o = -1.6 + i * .38 + (row % 2) * .19, y = .18 + row * .3;
+    if (alongX) put(new THREE.CylinderGeometry(.16, .16, 1.3, 6), M.bark, x + o, y, z, Math.PI / 2, 0, 0); else put(new THREE.CylinderGeometry(.16, .16, 1.3, 6), M.bark, x, y, z + o, 0, 0, Math.PI / 2);
+  }
+  if (alongX) { colBox(x - 1.9, z - .7, x + 1.9, z + .7, true); hide(x, z - side * .4, x, z + side * 1.6, 'behind the woodpile'); }
+  else { colBox(x - .7, z - 1.9, x + .7, z + 1.9, true); hide(x - side * .4, z, x + side * 1.6, z, 'behind the woodpile'); }
+}
+function chembu(x, z, out) { // huge copper kanji pot on a hearth
+  B(M.lat, x - 1.2, 0, z - 1.2, x + 1.2, .5, z + 1.2);
+  const pts = [[0, 0], [.9, .05], [1.1, .5], [1.05, .95], [.95, 1.1], [1.05, 1.15], [0, 1.15]].map(p => new THREE.Vector2(p[0], p[1]));
+  put(new THREE.LatheGeometry(pts, 16), M.copper, x, .5, z);
+  colCirc(x, z, 1.25, false); const [ux, uz] = out; hide(x, z, x + ux * 2.1, z + uz * 2.1, 'inside the big kanji chembu');
+}
+function kettukazhcha(x, z, yaw) { // festival effigy bull on a cart: a hollow frame you can creep into
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c];
+  for (const [dx, dz] of [[-1.1, -1.6], [1.1, -1.6], [-1.1, 1.6], [1.1, 1.6]]) { const [px, pz] = P(dx, dz); put(new THREE.CylinderGeometry(.45, .45, .12, 12), M.darkwood, px, .45, pz, 0, yaw, Math.PI / 2); }
+  const S = (g, mat, dx, y, dz, sx, sy, sz) => { const [px, pz] = P(dx, dz); put(g, mat, px, y, pz, 0, yaw, 0, sx, sy, sz); };
+  S(BG, M.darkwood, 0, .7, 0, 2.4, .12, 3.8);
+  S(BG, M.white, 0, 2.1, 0, 1.8, 1.6, 3.0); S(BG, M.tarpR, 0, 1.25, 0, 1.86, .3, 3.06); S(BG, M.gold, 0, 2.95, 0, 1.6, .12, 2.6);
+  S(BG, M.white, 0, 3.1, 1.75, .9, 1.1, .9); S(new THREE.ConeGeometry(.12, .7, 6), M.gold, -.4, 3.9, 1.8, 1, 1, 1); S(new THREE.ConeGeometry(.12, .7, 6), M.gold, .4, 3.9, 1.8, 1, 1, 1);
+  S(new THREE.BoxGeometry(.8, .9, .06), M.gold, 0, 3.1, 2.22, 1, 1, 1);
+  const pts = [P(0, -1.9), P(0, 0), P(0, 1.9)]; for (const [px, pz] of pts) colCirc(px, pz, 1.35, true);
+  const [ex, ez] = P(2.3, 0); hide(x, z, ex, ez, 'inside the kettukazhcha bull'); spot(...P(-2.2, -1), true);
+}
+function stageCurtain(x0, x1, z, depth) { // low stage with a red curtain; hide behind it and under it
+  const Y = .9; B(M.lat, x0, 0, z - depth, x1, Y, z); B(M.floor, x0 + .1, Y, z - depth + .1, x1 - .1, Y + .02, z - .1);
+  floor({x0, z0: z - depth, x1, z1: z, y: Y}); B(M.lat, (x0 + x1) / 2 - 1, 0, z, (x0 + x1) / 2 + 1, Y / 2, z + .6); floor({x0: (x0 + x1) / 2 - 1, z0: z, x1: (x0 + x1) / 2 + 1, z1: z + .6, y: Y / 2});
+  for (const x of [x0 + .2, x1 - .2]) C(M.wood, x, Y, z - .3, .12, 3.2, 6);
+  B(M.darkwood, x0, Y + 3.1, z - .45, x1, Y + 3.3, z - .15);
+  const cz = z - depth + 1.4; for (let i = 0; i < 10; i++) { const cx0 = x0 + .3 + i * (x1 - x0 - .6) / 10; B(M.red, cx0, Y, cz - .05 - (i % 2) * .06, cx0 + (x1 - x0 - .6) / 10 + .02, Y + 3.1, cz + .05); }
+  colBox(x0 + .3, cz - .1, x1 - .3, cz + .1, true);
+  const mx = (x0 + x1) / 2; hide(mx - 2.5, cz - .7, mx - 2.5, cz + .9, 'behind the stage curtain');
+  B(M.darkwood, x0 + .6, .02, z - .04, x0 + 2.6, Y - .1, z + .02); hide(x0 + 1.6, z - 1, x0 + 1.6, z + 1.3, 'under the stage');
+  return cz;
+}
+
 // =================== the three maps ===================
 function mapTharavadu(root) {
   Object.assign(BASE, {x: -9, z: 16, r: 2.1, tr: .6, name: 'the mango tree'});
@@ -546,13 +597,12 @@ function mapTharavadu(root) {
   B(M.lat, CS.x1 - .3, 0, CS.z0, CS.x1, 2.4, CS.z1 - 2.2); colBox(CS.x1 - .3, CS.z0, CS.x1, CS.z1 - 2.2);
   for (const x of [CS.x0 + .3, (CS.x0 + CS.x1) / 2, CS.x1 - .3]) { C(M.wood, x, 0, CS.z1 - .1, .12, 2.6, 6); colCirc(x, CS.z1 - .1, .16, false); }
   B(M.mud, CS.x0, 0, CS.z0, CS.x1, .06, CS.z1); slabRoof(M, CS.x0 - .6, CS.x1 + .6, CS.z0 - .5, 3.6, CS.z1 + 1.2, 2.4);
-  cow(-32.5, -24.6); put(new THREE.IcosahedronGeometry(1, 1), M.straw, -34.6, .3, -25.6, 0, 0, 0, 1.3, .8, 1.1); colCirc(-34.6, -25.6, 1.0, true);
+  cow(-32.5, -24.6); put(new THREE.IcosahedronGeometry(1, 1), M.straw, -34.6, .3, -25.6, 0, 0, 0, 1.3, .8, 1.1); colCirc(-34.6, -25.6, 1.0, true); hide(-34.6, -25.6, -34.4, -23.2, 'in the cowshed straw');
   cover({x0: CS.x0, z0: CS.z0, x1: CS.x1, z1: CS.z1, f: .45}); spot(-33.6, -23.4, true); spot(-28.2, -25.8, true);
   MAP.noTree.push({x0: CS.x0 - 2, z0: CS.z0 - 2, x1: CS.x1 + 2, z1: CS.z1 + 2});
   grove(23, -26, 4.2, 10); grove(-35, 12, 2.6, 4);
   hedge(-3.2, 22, -3.2, 32); hedge(3.2, 22, 3.2, 32); hedge(-15, 31, -9, 31); hedge(11, -32, 17, -32);
-  for (let row = 0; row < 4; row++) for (let i = 0; i < 9; i++) put(new THREE.CylinderGeometry(.16, .16, 1.4, 6), M.bark, 5 + i * .38 + (row % 2) * .19, .18 + row * .3, -30, Math.PI / 2, 0, 0);
-  colBox(4.6, -30.8, 8.6, -29.2, true); spot(6.6, -31.4, true);
+  woodpile(6.6, -30, true, -1); bharani(-7.5, -30, [0, 1]); bharani(-25, 7.5, [1, 0]); kotta(-22.5, -25, [1, 0]);
   for (const [x, z, r] of [[-4, -28.5, .4], [-3.2, -29.1, .32], [-4.6, -29.4, .3]]) { put(new THREE.SphereGeometry(r, 8, 6), M.clay, x, r * .9, z, 0, 0, 0, 1, .9, 1); colCirc(x, z, r, false); }
   kulam(root, -36, 18, -26, 26);
   scarecrow(33, 4);
@@ -599,12 +649,12 @@ function mapKayal(root) {
   bigTree(BASE.x, BASE.z, {trunk: .7, h: 3.4, crown: 2.8, cy: 6.2, n: 11}); bench(BASE.x + 4, BASE.z + 2.5, false);
   // shore life
   for (const [x, z, r] of [[-6, -16, .25], [3, -16.5, -.15], [-24, -15.5, .5], [20, -16, -.3]]) canoe(x, z, r);
-  for (const [x, z] of [[22, -9], [-34, -6]]) { put(new THREE.IcosahedronGeometry(1, 1), M.coir, x, .6, z, 0, srand() * 3, 0, 1.8, 1.2, 1.8); colCirc(x, z, 1.7, true); spot(x + 2.4, z + 1, true); }
+  for (const [x, z] of [[22, -9], [-34, -6]]) { put(new THREE.IcosahedronGeometry(1, 1), M.coir, x, .6, z, 0, srand() * 3, 0, 1.8, 1.2, 1.8); colCirc(x, z, 1.7, true); spot(x + 2.4, z + 1, true); hide(x, z, x + 2.4, z + 1, 'inside the coir heap'); }
   for (const [x, z] of [[-33, 6], [-30, 6]]) { for (const dx of [-1.2, 1.2]) C(M.bamboo, x + dx, 0, z, .05, 1.6, 5); B(M.bamboo, x - 1.3, 1.5, z - .05, x + 1.3, 1.58, z + .05); for (let i = 0; i < 7; i++) B(M.fish, x - 1 + i * .33, 1.05, z - .02, x - .88 + i * .33, 1.5, z + .02); colBox(x - 1.3, z - .2, x + 1.3, z + .2, false); }
-  for (const [x, z] of [[-10, -13], [14, -13]]) { put(new THREE.IcosahedronGeometry(.9, 1), M.net, x, .3, z, 0, 0, 0, 1.4, .5, 1.2); cover({x, z, r: 1.8, f: .35, cr: true}); spot(x, z + .3, true); }
+  for (const [x, z] of [[-10, -13], [14, -13]]) { put(new THREE.IcosahedronGeometry(.9, 1), M.net, x, .3, z, 0, 0, 0, 1.4, .5, 1.2); colCirc(x, z, 1.0, true); cover({x, z, r: 1.8, f: .35, cr: true}); spot(x, z + 1.6, true); hide(x, z, x, z + 2, 'under the drying nets'); }
   haystack(12, 21, BASE); haystack(-6, 31, BASE); grove(-35, 15, 3, 5); grove(30.5, -30, 2.4, 4);
   hedge(-12, 14, -6, 14); hedge(8, 18, 8, 24);
-  scarecrow(33, 10); well(-6, 16);
+  scarecrow(33, 10); well(-6, 16); bharani(-3, 21, [0, -1]); kotta(-19, 19, [1, 0]); woodpile(-16, -10.5, true, -1);
   bambooFence(-40, -20, -40, 38); bambooFence(-40, 38, 40, 38);
   for (const [x, z] of [[-38, 36], [24, 36], [-38, -18], [36, -18], [26, 14], [-20, 12], [22, -20.8]]) spot(x, z, true);
   MAP.ff = [[-35, 15, 4], [32, 0, 30], [0, 16, 6], [12, -28, 4], [-16, -12, 6], [2, 30, 5]];
@@ -679,6 +729,7 @@ function mapUlsavam(root) {
   MAP.noTree.push({x0: -36, z0: 21, x1: 0, z1: 32}); MAP.lamps.push([-19, 2.4, 28.4]);
   bunting(root, [[-34, 20.5], [-16, 20.5], [0, 20.5], [12, 14]]); bunting(root, [[-6, -2], [8, -2], [14, -9]], 5.2); bunting(root, [[-34, 31], [-4, 31]], 4.2);
   kulam(root, 20, 18, 32, 28);
+  kettukazhcha(-1, 26, 0); stageCurtain(24, 34, -20, 5); bharani(17, 2.5, [1, 0]); kotta(-36, 22, [1, 0]);
   bench(4, 12, true); bench(4, 15, true);
   hedge(-24, 12, -24, 18); hedge(12, 8, 12, 14); grove(30, -30, 3, 5); grove(-34, 34, 2.4, 4);
   // chenda stand (big drums) near the gate
@@ -694,6 +745,118 @@ function mapUlsavam(root) {
   };
 }
 
+function classroom(a0, a1, b0, b1, kind) { // desks, blackboard and a hide or two
+  const Y = FLOOR_Y, mx = (a0 + a1) / 2, bz = b0 + WT / 2 + .04;
+  B(M.wood, mx - 2.7, Y + .9, bz, mx + 2.7, Y + 2.4, bz + .06); B(M.black, mx - 2.5, Y + 1, bz + .02, mx + 2.5, Y + 2.3, bz + .09);
+  for (let i = 0; i < 5; i++) B(M.white, mx - 2 + i * .7, Y + 1.5 + (i % 2) * .3, bz + .1, mx - 1.6 + i * .7, Y + 1.54 + (i % 2) * .3, bz + .11);
+  const tx = mx + 3.2, tz = b0 + 2.4; // teacher's table with a cloth
+  B(M.darkwood, tx - 1, Y + .75, tz - .55, tx + 1, Y + .83, tz + .55); B(M.white, tx - 1.04, Y + .3, tz + .52, tx + 1.04, Y + .83, tz + .56); B(M.white, tx - 1.04, Y + .3, tz - .56, tx - .96, Y + .83, tz + .56); B(M.white, tx + .96, Y + .3, tz - .56, tx + 1.04, Y + .83, tz + .56);
+  for (const [qx, qz] of [[-.9, -.45], [.9, -.45], [-.9, .45], [.9, .45]]) B(M.darkwood, tx + qx - .05, Y, tz + qz - .05, tx + qx + .05, Y + .75, tz + qz + .05);
+  colBox(tx - 1, tz - .55, tx + 1, tz + .55, false); hide(tx, tz, tx - 1.9, tz, kind === 'office' ? 'under the headmaster\'s table' : 'under the teacher\'s table');
+  const desk = (x0, x1, z) => {
+    B(M.wood, x0, Y + .68, z - .3, x1, Y + .76, z + .3); B(M.wood, x0, Y + .4, z + .62, x1, Y + .48, z + .9);
+    for (const x of [x0 + .1, x1 - .1]) { B(M.darkwood, x - .04, Y, z - .25, x + .04, Y + .68, z - .17); B(M.darkwood, x - .04, Y, z + .66, x + .04, Y + .4, z + .86); }
+    colBox(x0, z - .3, x1, z + .9, false);
+  };
+  if (kind !== 'office') {
+    for (const z of [b0 + 4.6, b0 + 7]) { desk(a0 + 1, mx - 1, z); desk(mx + 1, a1 - 1, z); }
+    desk(a0 + 1, mx - 1, b0 + 9.2);
+    cover({x0: a0 + 1, z0: b0 + 4.2, x1: a1 - 1, z1: b0 + 10.2, f: .22, cr: true});
+    if (kind === 'back') hide((a0 + mx) / 2, b0 + 9.2, mx, b0 + 9.2, 'under the back desk');
+  } else { for (let k = 0; k < 4; k++) B(M.wood, a0 + 1.2, Y + k * .5, b1 - 2.2, a0 + 4.2, Y + .45 + k * .5, b1 - 1.4); colBox(a0 + 1.2, b1 - 2.2, a0 + 4.2, b1 - 1.4, true); spot(a0 + 2.7, b1 - 3, true); }
+  if (kind !== 'back') { const px = a0 + .6, pz = b0 + .35; B(M.stone, px, Y, pz, px + 1.6, Y + 2.3, pz + .7); B(M.white, px + .78, Y + .8, pz + .7, px + .82, Y + 1.6, pz + .72); colBox(px, pz, px + 1.6, pz + .7, true); hide(px + .8, pz + .35, px + .8, pz + 1.5, 'inside the steel almirah'); }
+  spot(a1 - 1, b0 + 1, true); spot(a1 - 1.2, b1 - 1.2, false);
+}
+function cycle(x, z) {
+  for (const dx of [-.55, .55]) put(new THREE.TorusGeometry(.33, .03, 4, 14), M.black, x + dx, .36, z, 0, 0, 0);
+  B(M.red, x - .55, .55, z - .03, x + .45, .6, z + .03); B(M.red, x - .1, .36, z - .03, x - .05, .85, z + .03); B(M.black, x - .25, .85, z - .1, x + .05, .9, z + .1); B(M.black, x + .45, .9, z - .3, x + .5, .95, z + .3);
+}
+function schoolBus(x, z) {
+  const L = 9.4, W = 2.6, x0 = x - L / 2, x1 = x + L / 2, z0 = z - W / 2, z1 = z + W / 2;
+  B(M.tarpY, x0, .55, z0, x1, 2.9, z1); B(M.black, x0 + 1.4, 1.75, z0 - .02, x1 - .3, 2.55, z1 + .02); B(M.tarpY, x0, 2.9, z0 + .1, x1, 3.05, z1 - .1);
+  B(M.black, x1 - .02, 1.6, z0 + .2, x1 + .02, 2.6, z1 - .2); B(M.band, x0 - .02, .55, z0 - .03, x1 + .02, .75, z1 + .03);
+  for (const dx of [x0 + 1.6, x1 - 1.8]) for (const dz of [z0, z1]) put(new THREE.CylinderGeometry(.5, .5, .3, 12), M.black, dx, .5, dz, Math.PI / 2, 0, 0);
+  B(M.darkwood, x1 - 2.4, .4, z1 - .02, x1 - 1.4, 2.5, z1 + .03); // door
+  colBox(x0, z0, x1, z1, true); hide(x1 - 2.6, z, x1 - 1.9, z1 + 1.4, 'inside the school bus');
+  cover({x0: x0 - 1, z0: z0 - 1.6, x1: x1 + 1, z1: z0, f: .35, cr: true}); spot(x, z0 - .9, true);
+}
+function goal(x, z) { for (const dz of [-2.5, 2.5]) { C(M.white, x, 0, z + dz, .07, 2.2, 6); colCirc(x, z + dz, .12, false); } put(new THREE.CylinderGeometry(.07, .07, 5.1, 6), M.white, x, 2.2, z, Math.PI / 2, 0, 0); }
+
+function mapSchool(root) {
+  Object.assign(BASE, {x: 2, z: 6, r: 2.1, tr: .7, name: 'the jackfruit tree'});
+  Object.assign(BOUNDS, {x0: -39.4, x1: 39.4, z0: -35.4, z1: 37.4});
+  MAP.paddyX = null; MAP.dusk0 = .12;
+  MAP.snd.push({k: 'temple', x: -70, z: -80});
+  const Y = FLOOR_Y;
+  // main block: three classrooms + long verandah
+  const S = {x0: -34, x1: 8, z0: -32, z1: -21}, vz = -17.6, cx = (S.x0 + S.x1) / 2;
+  B(M.lat, S.x0 - .4, 0, S.z0 - .4, S.x1 + .4, Y, vz); B(M.floor, S.x0 - .2, Y, S.z0 - .2, S.x1 + .2, Y + .02, vz - .1);
+  floor({x0: S.x0 - .4, z0: S.z0 - .4, x1: S.x1 + .4, z1: vz, y: Y});
+  const R = [S.x0, -20, -6, S.x1];
+  wall(M, S.x0, S.z0, S.x1, S.z0, []); wall(M, S.x0, S.z1, S.x1, S.z1, [R[0] + 10, R[1] + 10, R[2] + 10]);
+  wall(M, S.x0, S.z0, S.x0, S.z1, []); wall(M, S.x1, S.z0, S.x1, S.z1, []); wall(M, R[1], S.z0, R[1], S.z1, [S.z1 - 2]); wall(M, R[2], S.z0, R[2], S.z1, []);
+  for (let i = 0; i < 3; i++) { windowAt(M, R[i] + 3, S.z1, true); windowAt(M, R[i] + 6.5, S.z1, true); windowAt(M, R[i] + 2.5, S.z0, true); windowAt(M, R[i + 1] - 2.5, S.z0, true); }
+  windowAt(M, S.x0, -26.5, false); windowAt(M, S.x1, -26.5, false);
+  classroom(R[0], R[1], S.z0, S.z1, 'almirah'); classroom(R[1], R[2], S.z0, S.z1, 'back'); classroom(R[2], R[3], S.z0, S.z1, 'office');
+  B(M.darkwood, S.x0 - .2, Y + WH, S.z0 - .2, S.x1 + .2, Y + WH + .08, vz);
+  for (let x = S.x0 + .3; x <= S.x1; x += 3.5) { C(M.wood, x, Y, vz - .45, .16, 3.0, 8); colCirc(x, vz - .45, .2, false); }
+  for (const x of [R[0] + 10, R[1] + 10, R[2] + 10]) { B(M.lat, x - 1.4, 0, vz, x + 1.4, .22, vz + .8); floor({x0: x - 1.4, z0: vz, x1: x + 1.4, z1: vz + .8, y: .22}); }
+  const hz = (vz - S.z0) / 2 + 1.3, hx = (S.x1 - S.x0) / 2 + 1.3;
+  ringRoof(M, cx, (S.z0 + vz) / 2, [[hx, hz, 3.55], [hx - hz + .05, .05, 3.55 + hz * .62]]);
+  cover({x0: S.x0, z0: S.z0, x1: S.x1, z1: S.z1, f: .6}); indoor(S.x0 - .3, S.z0 - .3, S.x1 + .3, vz, Y + WH - .15);
+  B(M.white, cx - 4, Y + 3.2, vz - .1, cx + 4, Y + 3.8, vz); // name board
+  MAP.lamps.push([R[1] + 10, Y + 2.6, vz + .6]); flame(R[1] + 10, Y + 2.5, vz - .2);
+  MAP.noTree.push({x0: S.x0 - 3, z0: S.z0 - 3, x1: S.x1 + 3, z1: vz + 2});
+  // assembly stage shed
+  for (const x of [15, 21.7, 28.3, 35]) for (const z of [-33, -18]) { C(M.wood, x, 0, z, .2, 4.4, 8); colCirc(x, z, .25, false); }
+  slabRoof(M, 14, 36, -25.5, 6, -34.4, 4.2); slabRoof(M, 14, 36, -25.5, 6, -16.6, 4.2);
+  stageCurtain(17, 33, -27, 5); MAP.lamps.push([25, 4.2, -26]);
+  for (const x of [19, 31]) { B(M.white, x - .03, 1, -32.5, x + .03, 3.6, -32.4); }
+  spot(15.8, -30, true); spot(34.2, -30, true); spot(25, -24, false);
+  MAP.noTree.push({x0: 12, z0: -36, x1: 38, z1: -15});
+  // flagpole + assembly ground
+  C(M.white, -13, 0, -11, .08, 7, 6); put(new THREE.PlaneGeometry(1.6, 1), M.tarpY, -12.2, 6.4, -11, 0, 0, 0, 1, 1, 1, true); B(M.lat, -13.8, 0, -11.8, -12.2, .3, -10.2); colBox(-13.8, -11.8, -12.2, -10.2, false);
+  // kanji pura: mid-day meal kitchen
+  const K = {x0: 21, x1: 33, z0: 0, z1: 7};
+  B(M.lat, K.x0, 0, K.z0, K.x1, 2.4, K.z0 + .35); colBox(K.x0, K.z0, K.x1, K.z0 + .35, true);
+  B(M.lat, K.x1 - .35, 0, K.z0, K.x1, 2.4, K.z1); colBox(K.x1 - .35, K.z0, K.x1, K.z1, true);
+  for (const x of [K.x0 + .2, (K.x0 + K.x1) / 2]) { C(M.wood, x, 0, K.z1 - .2, .12, 2.7, 6); colCirc(x, K.z1 - .2, .16, false); }
+  B(M.mud, K.x0, 0, K.z0, K.x1, .05, K.z1); slabRoof(M, K.x0 - .6, K.x1 + .6, K.z0 - .5, 3.4, K.z1 + 1, 2.5);
+  chembu(26, 2.2, [0, 1]); bharani(22.6, 1.4, [0, 1]); woodpile(31.4, 4.6, false, -1);
+  flame(26, .6, 3.3); MAP.lamps.push([27, 2.3, 5]); cover({x0: K.x0, z0: K.z0, x1: K.x1, z1: K.z1, f: .4}); spot(29, 1, true);
+  MAP.noTree.push({x0: K.x0 - 2, z0: K.z0 - 2, x1: K.x1 + 2, z1: K.z1 + 3});
+  // cycle shed
+  const CY = {x0: -37, x1: -23, z0: 3, z1: 7};
+  for (const x of [CY.x0, (CY.x0 + CY.x1) / 2, CY.x1]) for (const z of [CY.z0, CY.z1]) { C(M.wood, x, 0, z, .1, 2.6, 6); colCirc(x, z, .14, false); }
+  slabRoof(M, CY.x0 - .5, CY.x1 + .5, CY.z0 - .4, 2.9, CY.z1 + .6, 2.4);
+  for (let i = 0; i < 9; i++) cycle(CY.x0 + 1.2 + i * 1.45, 5 + (i % 2) * .25);
+  colBox(CY.x0 + .5, 4.4, CY.x1 - .5, 5.6, false); cover({x0: CY.x0, z0: CY.z0, x1: CY.x1, z1: CY.z1, f: .35, cr: true});
+  spot(-34, 3.6, true); spot(-26, 6.6, true); MAP.noTree.push({x0: CY.x0 - 2, z0: CY.z0 - 2, x1: CY.x1 + 2, z1: CY.z1 + 2});
+  // old teacher's quarters
+  const q = smallHouse(-27, -8, 10, 7); MAP.lamps.push(q.lamp); flame(...q.lamp);
+  // base: the big plavu (jackfruit tree)
+  const JF = BASE;
+  C(M.bark, JF.x, 0, JF.z, .7, 4.2, 9, .5);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, r = i ? 2.6 : 0; put(new THREE.IcosahedronGeometry(1, 1), i % 2 ? M.leaf : M.leaf2, JF.x + Math.cos(a) * r, 5.8 + srand() * 1.5 + (i ? 0 : 1.3), JF.z + Math.sin(a) * r, 0, 0, 0, 2.4, 1.7, 2.4); }
+  for (let i = 0; i < 6; i++) { const a = srand() * 6.28; put(new THREE.SphereGeometry(.3, 7, 6), M.bstem, JF.x + Math.cos(a) * .72, 1.3 + srand() * 2.4, JF.z + Math.sin(a) * .72, 0, 0, 0, 1, 1.6, 1); }
+  colCirc(JF.x, JF.z, .8, false); bench(JF.x + 4.5, JF.z + 1, false);
+  // school bus, well, playground
+  schoolBus(-24, 27); well(-10, 22); kotta(-16, 12, [1, 0]);
+  goal(11, 25); goal(35, 25);
+  hedge(-6, 30, -6, 35); hedge(-38, 15, -32, 15); grove(-34, 33, 2.6, 4); grove(36, 10, 2.2, 3); grove(-36, -20, 2.4, 4);
+  for (const [x, z] of [[-12, 34], [16, -10]]) bigTree(x, z, {trunk: .5, h: 3, crown: 2.2, cy: 5.6, n: 8});
+  lateriteWall(-40.2, -36, 40.2, -36); lateriteWall(-40.2, -36, -40.2, 38); lateriteWall(40.2, -36, 40.2, 38); lateriteWall(-40.2, 38, -3.2, 38); lateriteWall(3.2, 38, 40.2, 38);
+  B(M.lat, -3.4, 0, 37.2, -2.4, 2.4, 38.8); B(M.lat, 2.4, 0, 37.2, 3.4, 2.4, 38.8); colBox(-3.4, 37.2, -2.4, 38.8); colBox(2.4, 37.2, 3.4, 38.8);
+  B(M.darkwood, -3.4, 2.4, 37.6, 3.4, 2.7, 38.4);
+  MAP.noTree.push({x0: 6, z0: 15, x1: 39, z1: 36});
+  for (const [x, z] of [[-38, -34], [38, -34], [-38, 36], [38, 36], [-38, -2], [38, -8], [12, -14], [-16, 33], [6, 36], [18, 12]]) spot(x, z, true);
+  MAP.ff = [[-34, 33, 4], [36, 10, 4], [-36, -20, 4], [2, 6, 7], [24, 25, 10], [-12, 34, 4]];
+  return {
+    yard: (x, z) => (x > 6 && x < 38 && z > 15 && z < 35) || (x > -36 && x < 10 && z > -17 && z < -6) || (Math.abs(x - 2) < 4 && z > -6 && z < 38),
+    near: [[-30, -14], [-14, -15], [2, -15], [12, -20], [25, -22], [37, -26], [36, -2], [18, 2], [24, 10], [14, 18], [24, 30], [36, 32], [6, 30], [-4, 26], [-16, 24], [-32, 22], [-38, 10], [-20, 2], [-10, -4], [-2, 14], [-36, -30], [10, -33]],
+  };
+}
+
 // =================== assemble ===================
 let crownG = null, trunksG = null;
 export function buildWorld(root, mapIdx, lowGfx) {
@@ -702,7 +865,7 @@ export function buildWorld(root, mapIdx, lowGfx) {
   for (const a of [BOX, CIRC, COVER, SPOTS, SEATS, GATHER, SAFE, HIDES]) a.length = 0;
   Object.assign(MAP, {idx: mapIdx, floors: [], indoor: [], paddyX: null, ff: [], lamps: [], dusk0: 0, noTree: [], holes: [], shore: null, snd: []});
   flames.length = 0; bins.clear();
-  const def = [mapTharavadu, mapKayal, mapUlsavam][mapIdx](root);
+  const def = [mapTharavadu, mapKayal, mapUlsavam, mapSchool][mapIdx](root);
   // count position + gather + safe ring around the base
   Object.assign(COUNT_POS, {x: BASE.x, z: BASE.z - BASE.tr - .75, yaw: 0});
   for (let i = 0; i < 10; i++) { const a = Math.PI * 1.08 + i * .25, r = BASE.r + 2.6; GATHER.push({x: BASE.x + Math.cos(a) * r, z: BASE.z + Math.sin(a) * r * .8 - .6}); }

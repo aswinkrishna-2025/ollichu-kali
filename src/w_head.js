@@ -15,6 +15,7 @@ export const MAPS = [
   {key: 'tharavadu', name: 'Tharavadu', ml: 'തറവാട്', base: 'mango tree', blurb: 'A big nalukettu house with eight dark rooms, a cowshed, haystacks, a well and the paddy beyond.', c1: '#ff9a4a', c2: '#6c3a5c'},
   {key: 'kayal', name: 'Kayal', ml: 'കായൽ', base: 'tamarind tree', blurb: 'A backwater village: a moored houseboat, Chinese fishing nets, upturned canoes and a tea shop.', c1: '#ffb36a', c2: '#2f5a6e'},
   {key: 'ulsavam', name: 'Ulsavam', ml: 'ഉത്സവം', base: 'banyan aalthara', blurb: 'Temple festival night: the lamp tower lit, elephants under their shed, stalls, and the long oottupura hall.', c1: '#ffcf5a', c2: '#3a1f4e'},
+  {key: 'school', name: 'Pallikkoodam', ml: 'പള്ളിക്കൂടം', base: 'jackfruit tree', blurb: 'The village school after the bell: classrooms, the assembly stage, the kanji kitchen, the school bus and the playground.', c1: '#7fd0a0', c2: '#2c4a6a'},
 ];
 
 export function heightAt(x, z) {

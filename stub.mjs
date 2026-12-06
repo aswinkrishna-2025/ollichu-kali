@@ -1,0 +1,2 @@
+const ctx = new Proxy({}, {get: (t, k) => k in t ? t[k] : (k === 'createImageData' || k === 'getImageData' ? (...a) => ({data: new Uint8ClampedArray((a[a.length - 2] || a[0] || 1) * (a[a.length - 1] || a[1] || 1) * 4)}) : (k.startsWith('create') ? () => ({addColorStop() {}}) : () => {})), set: () => true});
+globalThis.document = {createElement: () => ({width: 0, height: 0, getContext: () => ctx})};

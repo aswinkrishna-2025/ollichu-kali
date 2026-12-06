@@ -31,13 +31,14 @@ export async function makeHost(code, h) {
   });
 }
 
-export async function makeClient(code, h, first) {
+const nf = (m) => Object.assign(new Error(m), {code: 'none'});
+export async function makeClient(code, h, first, probe) {
   const room = await getRoom();
   if (room) {
     const R = await roomJoin(room, code); let me = null, lastPres = null, hadHost = false;
     const api = {kind: 'room', key: null, send(m) { R.presence({role: 'pl', code, in: m}).catch(() => {}); }, close() { if (R !== room) R.leave().catch(() => {}); else R.presence({role: null, code: null, in: null}).catch(() => {}); }};
     const found = new Promise((res, rej) => {
-      const to = setTimeout(() => rej(new Error('No game found with code ' + code + '.')), 12000);
+      const to = setTimeout(() => rej(nf('No game found with code ' + code + '.')), probe ? 5000 : 12000);
       R.onPeers(ch => {
         if (!me) { const m = ch.peers.find(p => p.sameTab); if (m) { me = m.peer; api.key = me; } }
         const host = ch.peers.filter(p => !p.sameTab && p.presence && p.presence.role === 'host' && p.presence.code === code).sort((a, b) => a.peer < b.peer ? -1 : 1)[0];
@@ -51,9 +52,9 @@ export async function makeClient(code, h, first) {
   if (inArtifact) throw new Error('Online games could not connect on this page.');
   return new Promise((res, rej) => {
     const peer = new Peer(peerOpts()); let done = false;
-    const fail = m => { if (!done) { done = true; clearTimeout(to); peer.destroy(); rej(new Error(m)); } };
-    const to = setTimeout(() => fail('No game found with code ' + code + '.'), 14000);
-    peer.on('error', e => { if (e.type === 'peer-unavailable') fail('No game found with code ' + code + '.'); else if (!done) fail('Connection problem: ' + e.type); });
+    const fail = (m, none) => { if (!done) { done = true; clearTimeout(to); peer.destroy(); rej(none ? nf(m) : new Error(m)); } };
+    const to = setTimeout(() => fail('No game found with code ' + code + '.', true), probe ? 8000 : 14000);
+    peer.on('error', e => { if (e.type === 'peer-unavailable') fail('No game found with code ' + code + '.', true); else if (!done) fail('Connection problem: ' + e.type); });
     peer.on('open', id => {
       const c = peer.connect(PFX + code.toLowerCase(), {serialization: 'json', reliable: false});
       c.on('open', () => { done = true; clearTimeout(to); try { c.send(first); } catch (e) {} res({kind: 'peer', key: id, send(m) { if (c.open) try { c.send(m); } catch (e) {} }, close() { peer.destroy(); }}); });

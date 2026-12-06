@@ -180,7 +180,7 @@ function readInput() {
 // ---------------- app state ----------------
 let ROLE = null;     // null title | 'host' | 'client'
 let NET = null, CODE = '', G = null, demo = null, hostTimer = null, sendTimer = null;
-const LOBBY = {k: 6, s: 120, map: 0}; const CLI = new Map();
+const LOBBY = {k: 6, s: 120, map: 0, pub: false, cd: -1, alone: 0}; const CLI = new Map();
 let lastSnap = null, V = null;
 const me = {x: 0, z: 0, yaw: 0, ly: 0, cr: 0, run: 0, tp: -1, vx: 0, vz: 0, n: 'Kid', look: 0, sp: 0, hr: 0, hi: -1, wr: 0, sr: 0, whCd: 0};
 let myKey = 'H';
@@ -194,7 +194,7 @@ function gameSnap(G) {
     P: G.pl.map(p => [r(p.x), r(p.z), r(p.yaw), r(p.ly), (p.cr ? 1 : 0) | (p.run ? 2 : 0) | (ST.indexOf(p.st) << 2), Math.round(p.spot * 100), p.tp, p.score, p.hid]),
     N: G.pl.map(p => [p.name, p.look, p.hk])};
 }
-function lobbySnap() { const L = [['H', me.n, me.look]]; for (const [k, c] of CLI) L.push([k, c.n, c.look]); return {ph: 'lobby', L, k: LOBBY.k, s: LOBBY.s, m: LOBBY.map, on: !!NET}; }
+function lobbySnap() { const L = [['H', me.n, me.look]]; for (const [k, c] of CLI) L.push([k, c.n, c.look]); return {ph: 'lobby', L, k: LOBBY.k, s: LOBBY.s, m: LOBBY.map, on: !!NET, pub: LOBBY.pub ? 1 : 0, cd: LOBBY.cd >= 0 ? Math.ceil(LOBBY.cd) : -1}; }
 function decode(s) {
   if (s.ph === 'lobby') return s;
   return {ph: s.ph, t: s.t, dark: s.dk, sk: s.sk, round: s.r, seekT: s.st, ev: s.ev || [], summary: s.sm, map: s.mp | 0,
@@ -203,11 +203,13 @@ function decode(s) {
 function hostView() { return {ph: G.ph, t: G.t, dark: G.dark, sk: G.sk, round: G.round, seekT: G.seekT, ev: G.ev, summary: G.summary, map: G.map, pl: G.pl}; }
 
 // ---------------- host ----------------
+const MAXH = 8;
 const usedLooks = () => new Set([me.look, ...[...CLI.values()].map(c => c.look)]);
 const hostH = {
   onMsg(key, m) {
     if (!m || typeof m !== 'object') return;
     let c = CLI.get(key); const fresh = !c;
+    if (fresh && CLI.size + 1 >= MAXH) return; // full: the newcomer sees itself missing and tries another group
     if (!c) { c = {n: '', look: 0, m: null, seen: 0}; CLI.set(key, c); const u = usedLooks(); c.look = (m.lk | 0) % LOOKS.length; let g = 0; while (u.has(c.look) && g++ < 12) c.look = (c.look + 1) % LOOKS.length; }
     c.seen = now(); c.n = cleanName(m.n); c.m = m;
     if (G) {
@@ -231,6 +233,18 @@ const hostH = {
 let lastTick = 0, tickN = 0;
 function hostTick() {
   const t = now(); let dt = (t - lastTick) / 1000; lastTick = t; if (dt > .12) dt = .12;
+  if (LOBBY.pub && !G) { // public quick-play lobby: start when friends gather, or with bots after a short wait
+    const humans = 1 + CLI.size;
+    if (humans === 1 && !merging && t - mergeT > 5000) { mergeT = t; mergeCheck(); }
+    if (humans >= 2 && LOBBY.cd < 0) LOBBY.cd = humans >= 4 ? 8 : 15;
+    const rdt = Math.min(1.5, (t - (hostTick.lt || t)) / 1000); hostTick.lt = t;
+    if (humans < 2) { LOBBY.alone += rdt; if (LOBBY.alone > 30 && LOBBY.cd < 0) LOBBY.cd = 5; }
+    let go = false;
+    if (LOBBY.cd >= 0) { LOBBY.cd -= rdt; if (humans >= 4 && LOBBY.cd > 8) LOBBY.cd = 8; if (LOBBY.cd <= 0) { LOBBY.cd = 0; go = true; } }
+    const msg = LOBBY.cd >= 0 ? `Starting in ${Math.max(0, Math.ceil(LOBBY.cd))}... (${humans} player${humans > 1 ? 's' : ''})` : `Waiting for players... starting with bots in ${Math.max(0, Math.ceil(30 - LOBBY.alone))}`;
+    if ($('#lMsg').textContent !== msg) $('#lMsg').textContent = msg;
+    if (go) { LOBBY.cd = -1; startGame(); }
+  }
   for (const [k, c] of CLI) if (t - c.seen > 15000) hostH.onLeave(k);
   if (G) {
     const p = G.pl.find(q => q.hk === 'H'); if (p) applyHuman(G, p, meMsg());
@@ -252,10 +266,11 @@ function startGame() {
 // ---------------- client ----------------
 const clientH = {
   onSnap(s) { if (!s || typeof s !== 'object') return; lastSnap = s; const v = decode(s);
-    if (v.ph === 'lobby') { V = v; if (ROLE === 'client') { showScreen('sLobby'); renderLobby(v); } return; }
+    if (v.ph === 'lobby') { V = v; if (ROLE === 'client') { if (QP.on && v.L.length >= MAXH && !v.L.some(r => r[0] === myKey) && now() - QP.t0 > 2500) { fullGroup(); return; } if ($('#sLobby').hidden) showScreen('sLobby'); renderLobby(v); if (v.pub) $('#lMsg').textContent = v.cd >= 0 ? `Starting in ${v.cd}... (${v.L.length} players)` : `In a public group with ${v.L.length} player${v.L.length > 1 ? 's' : ''}. Waiting for more...`; } return; }
+    if (QP.on && ROLE === 'client' && v.pl.filter(p => p.hk).length >= MAXH && !v.pl.some(p => p.hk === myKey) && now() - QP.t0 > 3500) { fullGroup(); return; }
     if (v.map !== curMap) loadMap(v.map); const wasLobby = !V || V.ph === 'lobby'; V = v; if (wasLobby) enterGame();
   },
-  onGone() { if (ROLE === 'client') leave('The host left or the connection dropped.'); },
+  onGone() { if (ROLE !== 'client') return; if (QP.on) { requeue('The host of that group left. Finding you a new group...'); } else leave('The host left or the connection dropped.'); },
 };
 function meMsg() { return {n: me.n, lk: me.look, x: Math.round(me.x * 100) / 100, z: Math.round(me.z * 100) / 100, yaw: Math.round(me.yaw * 100) / 100, ly: Math.round(cam.yaw * 100) / 100, cr: me.cr, run: me.run, tp: me.tp, hr: me.hr, hi: me.hi, wr: me.wr, sr: me.sr}; }
 
@@ -470,8 +485,9 @@ function showScreen(id) { document.body.classList.remove('ingame'); show('#topba
 function enterGame() { enterGameUI(); me.tp = -1; lastEv = V && V.ev && V.ev.length ? V.ev[V.ev.length - 1][0] - 1 : 0; clearKids(); demo = null; }
 function renderLobby(L) {
   const host = ROLE === 'host';
-  $('#lTitle').textContent = host ? (NET ? 'Your game' : 'Practice with bots') : 'Waiting for the host';
-  $('#lCodeBox').hidden = !NET; $('#lCode').textContent = CODE;
+  const pub = L.pub || (host && LOBBY.pub);
+  $('#lTitle').textContent = pub ? 'Quick play · public group' : host ? (NET ? 'Your game' : 'Practice with bots') : 'Waiting for the host';
+  $('#lCodeBox').hidden = !NET || pub; $('#lCode').textContent = CODE;
   $('#lWa').href = 'https://wa.me/?text=' + encodeURIComponent(invite());
   $('#hostOpts').hidden = !host;
   for (const b of document.querySelectorAll('[data-k]')) b.classList.toggle('on', +b.dataset.k === L.k);
@@ -482,10 +498,10 @@ function renderLobby(L) {
   for (const r of rows) { const li = document.createElement('li'); if (r.bot) li.className = 'bot'; const i = document.createElement('i'); i.style.background = hex(LOOKS[r.lk % LOOKS.length].shirt); li.append(i, r.n); ul.appendChild(li); }
   if (L.m !== undefined && L.m !== curMap) loadMap(L.m);
   mapCards($('#lMaps'), L.m | 0, host, i => { if (ROLE !== 'host') return; LOBBY.map = i; loadMap(i); renderLobby(lobbySnap()); });
-  show('#bStart', host);
-  if (!host) $('#lMsg').textContent = 'The host picks the settings and starts the game.';
+  show('#bStart', host); $('#bStart').textContent = pub ? 'Start now' : 'Start counting';
+  if (!host && !pub) $('#lMsg').textContent = 'The host picks the settings and starts the game.';
 }
-function showLobby() { showScreen('sLobby'); G = null; V = {ph: 'lobby'}; clearKids(); $('#lMsg').textContent = NET ? 'Send the code to your friends. Keep this tab open: your phone or laptop runs the game.' : ''; renderLobby(lobbySnap()); }
+function showLobby() { showScreen('sLobby'); G = null; V = {ph: 'lobby'}; clearKids(); $('#lMsg').textContent = LOBBY.pub ? 'Waiting for players...' : NET ? 'Send the code to your friends. Keep this tab open: your phone or laptop runs the game.' : ''; renderLobby(lobbySnap()); }
 function showEnd() {
   const s = V.summary; if (!s) return;
   showScreen('sEnd'); const sk = nameOf(s.sk), list = a => a.map(nameOf).join(', ');
@@ -505,7 +521,7 @@ function genCode() { const A0 = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let s = ''; for (let
 function leave(msg) {
   clearInterval(hostTimer); clearInterval(sendTimer); hostTimer = sendTimer = null;
   if (NET) try { NET.close(); } catch (e) {}
-  NET = null; ROLE = null; G = null; V = null; lastSnap = null; CLI.clear(); clearKids(); myKey = 'H';
+  NET = null; ROLE = null; G = null; V = null; lastSnap = null; CLI.clear(); clearKids(); myKey = 'H'; LOBBY.pub = false; LOBBY.cd = -1; LOBBY.alone = 0; if (!leave.keepQP) QP.on = false;
   showScreen('sTitle'); $('#msg').textContent = msg || ''; startDemo();
 }
 function setName() { me.n = cleanName($('#nm').value); try { localStorage.setItem('ok_name', me.n); localStorage.setItem('ok_look', me.look); } catch (e) {} }
@@ -528,21 +544,21 @@ function mapCards(box, sel, enabled, pick) {
   if (!box.childElementCount) MAPS.forEach((m, i) => { const b = document.createElement('button'); b.style.setProperty('--c1', m.c1); b.style.setProperty('--c2', m.c2); b.innerHTML = `<b>${m.name}</b><span>${m.ml}</span><small>${m.blurb}</small>`; b.onclick = () => box._pick && box._pick(i); box.appendChild(b); });
   box._pick = pick; [...box.children].forEach((b, i) => { b.classList.toggle('on', i === sel); b.disabled = !enabled; b.setAttribute('aria-pressed', i === sel); });
 }
-const LIVE = ['evening at the tharavadu', 'sunset on the backwaters', 'festival night at the temple'];
+const LIVE = ['evening at the tharavadu', 'sunset on the backwaters', 'festival night at the temple', 'after the bell at the village school'];
 function renderHome() { mapCards($('#hMaps'), LOBBY.map, true, i => { if (i === LOBBY.map) return; LOBBY.map = i; startDemo(); renderHome(); }); $('#liveTxt').textContent = 'Live · ' + LIVE[LOBBY.map]; }
 renderHome();
 
 function stopDemo() { demo = null; clearKids(); }
 function startHosting() { ROLE = 'host'; myKey = 'H'; lastTick = now(); clearInterval(hostTimer); hostTimer = setInterval(hostTick, 1000 / 30); stopDemo(); showLobby(); }
-$('#bPrac').onclick = () => { A.init(); setName(); NET = null; CODE = ''; startHosting(); };
+$('#bPrac').onclick = () => { A.init(); setName(); NET = null; CODE = ''; LOBBY.pub = false; startHosting(); };
 $('#bCreate').onclick = async () => {
-  A.init(); setName(); const b = $('#bCreate'); b.disabled = true; $('#msg').textContent = 'Opening a game...';
+  QP.on = false; A.init(); setName(); const b = $('#bCreate'); b.disabled = true; $('#msg').textContent = 'Opening a game...';
   for (let tries = 0; tries < 3; tries++) { CODE = genCode(); try { NET = await makeHost(CODE, hostH); break; } catch (e) { NET = null; if (e.message !== 'retry') { $('#msg').textContent = e.message; b.disabled = false; return; } } }
   b.disabled = false; if (!NET) { $('#msg').textContent = 'Could not open a game. Try again.'; return; }
-  $('#msg').textContent = ''; startHosting();
+  $('#msg').textContent = ''; LOBBY.pub = false; startHosting();
 };
 $('#bJoin').onclick = async () => {
-  A.init(); setName(); const code = $('#code').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(code)) { $('#msg').textContent = 'Enter the 4-letter code your friend sent.'; return; }
+  QP.on = false; A.init(); setName(); const code = $('#code').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(code)) { $('#msg').textContent = 'Enter the 4-letter code your friend sent.'; return; }
   const b = $('#bJoin'); b.disabled = true; $('#msg').textContent = 'Finding ' + code + '...';
   try {
     CODE = code; ROLE = 'client'; stopDemo(); NET = await makeClient(code, clientH, meMsg()); myKey = NET.key;
@@ -551,6 +567,57 @@ $('#bJoin').onclick = async () => {
   } catch (e) { ROLE = null; NET = null; $('#msg').textContent = e.message; if (!demo) startDemo(); }
   b.disabled = false;
 };
+// ---------------- quick play: join a public group with waiting players, or open one ----------------
+const QP = {on: false, t0: 0, skip: new Set(), busy: false};
+const SLOTS = 6;
+async function quickPlay() {
+  if (QP.busy) return; QP.busy = true; QP.on = true; A.init(); setName();
+  const b = $('#bQuick'); b.disabled = true; const say = t => { $('#msg').textContent = t; if (!$('#sLobby').hidden) $('#lMsg').textContent = t; };
+  say('Looking for players online...'); stopDemo();
+  try {
+    for (let pass = 0; pass < 3 && QP.on; pass++) {
+      // 1) look in every public group at once and join the first one that answers
+      const codes = []; for (let i = 1; i <= SLOTS; i++) if (!QP.skip.has('PUB' + i)) codes.push('PUB' + i);
+      let win = null; const pend = {};
+      const w = await probeGroups(codes);
+      if (w) { adopt(w); say(''); return; }
+      if (!QP.on) return;
+      // 2) open the first free public group and wait there for others
+      for (const code of codes) {
+        try { NET = await makeHost(code, hostH); CODE = code; LOBBY.pub = true; LOBBY.cd = -1; LOBBY.alone = 0; LOBBY.k = Math.max(LOBBY.k, 6); say(''); startHosting(); return; }
+        catch (e2) { NET = null; if (e2.message !== 'retry') break; }
+      }
+    }
+    say('Could not reach the online server. Try again, or play with bots.'); QP.on = false; ROLE = null; if (!demo) startDemo();
+  } finally { QP.busy = false; b.disabled = false; }
+}
+// look in several public groups at once; resolve with the first that answers, or null
+async function probeGroups(codes) {
+  let win = null; const pend = {};
+  const tries = codes.map(code => makeClient(code, {
+    onSnap(sn) { if (win && win.code === code && win.live) clientH.onSnap(sn); else if (!win || win.code === code) pend[code] = sn; },
+    onGone() { if (win && win.code === code && win.live) clientH.onGone(); },
+  }, meMsg(), true).then(net => { if (win || !QP.on) { try { net.close(); } catch (e) {} throw new Error('late'); } win = {code, net, pend}; return win; }));
+  try { return await Promise.any(tries); } catch (e) { return null; }
+}
+function adopt(w) {
+  ROLE = 'client'; CODE = w.code; NET = w.net; myKey = NET.key; V = null; QP.t0 = now(); w.live = true;
+  clearInterval(sendTimer); sendTimer = setInterval(() => NET && NET.send(meMsg()), NET.kind === 'room' ? 100 : 66);
+  if (w.pend[w.code]) clientH.onSnap(w.pend[w.code]);
+  if (!V || V.ph === 'lobby') { showScreen('sLobby'); renderLobby(V && V.L ? V : {k: 6, s: 120, L: [], pub: 1}); }
+}
+// a lone public host keeps checking lower-numbered groups, so split groups merge back together
+let mergeT = 0, merging = false;
+async function mergeCheck() {
+  const my = +CODE.slice(3), codes = []; for (let i = 1; i < my; i++) codes.push('PUB' + i);
+  if (!codes.length) return; merging = true;
+  const w = await probeGroups(codes);
+  if (w) { if (ROLE === 'host' && LOBBY.pub && !G && CLI.size === 0) { clearInterval(hostTimer); hostTimer = null; try { NET.close(); } catch (e) {} LOBBY.pub = false; adopt(w); } else try { w.net.close(); } catch (e) {} }
+  merging = false;
+}
+function fullGroup() { QP.skip.add(CODE); requeue('That group is full. Trying another...'); }
+function requeue(msg) { leave.keepQP = true; leave(msg); leave.keepQP = false; QP.on = true; setTimeout(quickPlay, 300 + Math.random() * 1500); }
+$('#bQuick').onclick = () => { QP.skip.clear(); quickPlay(); };
 $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bJoin').click(); });
 for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { LOBBY.k = +b.dataset.k; renderLobby(lobbySnap()); };
 for (const b of document.querySelectorAll('[data-s]')) b.onclick = () => { LOBBY.s = +b.dataset.s; renderLobby(lobbySnap()); };
