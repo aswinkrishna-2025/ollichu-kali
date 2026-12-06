@@ -1,6 +1,6 @@
 import {chromium} from 'playwright-core';
 const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
-const url='file://'+process.cwd()+'/dist/index.html?ps=127.0.0.1:9000';
+const url='file://'+process.cwd()+'/dist/index.html?ps=127.0.0.1:9000&oep=30000';
 const errs=[];
 const mk=async(n)=>{const p=await b.newPage({viewport:{width:900,height:520}});p.on('pageerror',e=>errs.push(n+' '+e.message));await p.route(/fonts\./,r=>r.abort());await p.goto(url);await p.waitForTimeout(1500);await p.click('#bEnter').catch(()=>{});return p;};
 const cnt=ps=>Promise.all(ps.map(p=>p.evaluate(()=>{const e=document.querySelector('.onl');return e.hidden?'hidden':document.querySelector('.onlN').textContent;})));
@@ -9,7 +9,7 @@ const c=await mk('B'); const d=await mk('C'); await a.waitForTimeout(7000);
 console.log('3 open', await cnt([a,c,d]));
 await d.click('#bPrac'); await d.waitForTimeout(300); await d.click('#bStart'); await d.waitForTimeout(5000);
 console.log('C in game, hud', await d.evaluate(()=>[getComputedStyle(document.querySelector('#hudR .onl')).display, document.querySelector('#hudR .onlN').textContent]));
-await a.close(); await c.waitForTimeout(14000); console.log('hub left 14s', await cnt([c,d])); await c.waitForTimeout(12000);
+await a.close(); await c.waitForTimeout(14000); console.log('hub left 14s', await cnt([c,d])); await c.waitForTimeout(12000); console.log('after 40s more', await (async()=>{await c.waitForTimeout(40000); return cnt([c,d]);})());
 console.log('hub left', await cnt([c,d]));
 await d.screenshot({path:'/tmp/s/onl_game.png'}); await c.screenshot({path:'/tmp/s/onl_home.png'});
 console.log(errs.length?errs:'no errors'); await b.close();

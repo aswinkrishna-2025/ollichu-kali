@@ -63,34 +63,38 @@ export async function makeClient(code, h, first, probe) {
   });
 }
 
-// Live "players online" counter: the first visitor claims a shared hub id on the PeerJS server;
-// everyone else keeps a tiny connection to it and the hub broadcasts how many are connected.
+// Live "players online" counter. Every 2 minutes all tabs meet at a fresh hub id on the PeerJS
+// server (so a frozen or unreachable hub can only block one window). The first tab to arrive
+// becomes the hub and broadcasts how many tabs are connected; if a hub never answers, try the next slot.
 export function onlineCounter(onCount) {
   if (inArtifact) return () => {};
-  const HUB = PFX + 'online-v1'; let peer = null, stopped = false, timer = null;
+  onCount(1);
+  const EP = +new URLSearchParams(location.search).get('oep') || 120000, SLOTS = 3; let peer = null, stopped = false, timer = null, iv = null, ep = -1;
+  const id = (e, k) => PFX + 'online-v2-' + e + '-' + k;
   const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!stopped) f(); }, ms); };
-  const reset = () => { clearInterval(reset.iv); if (peer) try { peer.destroy(); } catch (e) {} peer = null; };
-  function asClient() {
-    reset(); const p = peer = new Peer(peerOpts()); let got = false;
+  const reset = () => { clearInterval(iv); iv = null; if (peer) try { peer.destroy(); } catch (e) {} peer = null; };
+  function client(k) {
+    if (k >= SLOTS) { reset(); return; }
+    reset(); const p = peer = new Peer(peerOpts()); let got = false, last = 0;
+    const fail = () => { if (p === peer) client(k + 1); };
     p.on('open', () => {
-      const c = p.connect(HUB, {serialization: 'json'});
-      let last = Date.now(), lost = false;
-      const gone = () => { if (lost || p !== peer) return; lost = true; later(Math.random() < .5 ? asHub : asClient, 500 + Math.random() * 2500); };
-      c.on('open', () => { got = true; last = Date.now(); reset.iv = setInterval(() => { if (Date.now() - last > 12000) return gone(); if (c.open) try { c.send({hb: 1}); } catch (e) {} }, 4000); });
+      const c = p.connect(id(ep, k), {serialization: 'json'});
+      c.on('open', () => { got = true; last = Date.now(); clearTimeout(timer); iv = setInterval(() => { if (Date.now() - last > 12000) return fail(); if (c.open) try { c.send({hb: 1}); } catch (e) {} }, 4000); });
       c.on('data', d => { last = Date.now(); if (d && d.n) onCount(d.n); });
-      c.on('close', gone);
+      c.on('close', () => { if (p === peer) later(() => hub(k), Math.random() * 1500); });
+      later(() => { if (!got) fail(); }, 7000);
     });
-    p.on('error', e => { if (p !== peer) return; if (e.type === 'peer-unavailable') later(asHub, Math.random() * 1500); else later(asClient, 15000); });
-    later(() => { if (!got) asHub(); }, 15000);
+    p.on('error', e => { if (p !== peer) return; if (e.type === 'peer-unavailable') later(() => hub(k), Math.random() * 800); else if (!got) later(fail, 1000); });
   }
-  function asHub() {
-    reset(); const p = peer = new Peer(HUB, peerOpts()); const conns = new Map();
+  function hub(k) {
+    reset(); const p = peer = new Peer(id(ep, k), peerOpts()); const conns = new Map();
     const send = () => { const n = conns.size + 1; onCount(n); for (const c of conns.keys()) if (c.open) try { c.send({n}); } catch (e) {} };
-    p.on('open', () => { clearTimeout(timer); send(); reset.iv = setInterval(() => { const t = Date.now(); for (const [c, s] of conns) if (t - s > 25000 || !c.open) conns.delete(c); send(); }, 4000); });
+    p.on('open', () => { clearTimeout(timer); send(); iv = setInterval(() => { const t = Date.now(); for (const [c, s] of conns) if (t - s > 25000 || !c.open) conns.delete(c); send(); }, 4000); });
     p.on('connection', c => { c.on('open', () => { conns.set(c, Date.now()); send(); }); c.on('data', () => conns.set(c, Date.now())); const gone = () => { if (conns.delete(c)) send(); }; c.on('close', gone); c.on('error', gone); });
     p.on('disconnected', () => { try { p.reconnect(); } catch (e) {} });
-    p.on('error', e => { if (p !== peer) return; later(asClient, e.type === 'unavailable-id' ? 300 + Math.random() * 700 : 15000); });
+    p.on('error', e => { if (p !== peer) return; if (e.type === 'unavailable-id') later(() => client(k), 300 + Math.random() * 700); });
   }
-  asClient();
-  return () => { stopped = true; clearTimeout(timer); reset(); };
+  const tick = () => { if (stopped) return; const e = Math.floor(Date.now() / EP); if (e !== ep) { ep = e; clearTimeout(timer); timer = setTimeout(() => { if (!stopped) client(0); }, 300 + Math.random() * 2500); } };
+  tick(); const tk = setInterval(tick, 1000);
+  return () => { stopped = true; clearInterval(tk); clearTimeout(timer); reset(); };
 }
