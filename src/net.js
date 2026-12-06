@@ -62,3 +62,35 @@ export async function makeClient(code, h, first, probe) {
     });
   });
 }
+
+// Live "players online" counter: the first visitor claims a shared hub id on the PeerJS server;
+// everyone else keeps a tiny connection to it and the hub broadcasts how many are connected.
+export function onlineCounter(onCount) {
+  if (inArtifact) return () => {};
+  const HUB = PFX + 'online-v1'; let peer = null, stopped = false, timer = null;
+  const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!stopped) f(); }, ms); };
+  const reset = () => { clearInterval(reset.iv); if (peer) try { peer.destroy(); } catch (e) {} peer = null; };
+  function asClient() {
+    reset(); const p = peer = new Peer(peerOpts()); let got = false;
+    p.on('open', () => {
+      const c = p.connect(HUB, {serialization: 'json'});
+      let last = Date.now(), lost = false;
+      const gone = () => { if (lost || p !== peer) return; lost = true; later(Math.random() < .5 ? asHub : asClient, 500 + Math.random() * 2500); };
+      c.on('open', () => { got = true; last = Date.now(); reset.iv = setInterval(() => { if (Date.now() - last > 12000) return gone(); if (c.open) try { c.send({hb: 1}); } catch (e) {} }, 4000); });
+      c.on('data', d => { last = Date.now(); if (d && d.n) onCount(d.n); });
+      c.on('close', gone);
+    });
+    p.on('error', e => { if (p !== peer) return; if (e.type === 'peer-unavailable') later(asHub, Math.random() * 1500); else later(asClient, 15000); });
+    later(() => { if (!got) asHub(); }, 15000);
+  }
+  function asHub() {
+    reset(); const p = peer = new Peer(HUB, peerOpts()); const conns = new Map();
+    const send = () => { const n = conns.size + 1; onCount(n); for (const c of conns.keys()) if (c.open) try { c.send({n}); } catch (e) {} };
+    p.on('open', () => { clearTimeout(timer); send(); reset.iv = setInterval(() => { const t = Date.now(); for (const [c, s] of conns) if (t - s > 25000 || !c.open) conns.delete(c); send(); }, 4000); });
+    p.on('connection', c => { c.on('open', () => { conns.set(c, Date.now()); send(); }); c.on('data', () => conns.set(c, Date.now())); const gone = () => { if (conns.delete(c)) send(); }; c.on('close', gone); c.on('error', gone); });
+    p.on('disconnected', () => { try { p.reconnect(); } catch (e) {} });
+    p.on('error', e => { if (p !== peer) return; later(asClient, e.type === 'unavailable-id' ? 300 + Math.random() * 700 : 15000); });
+  }
+  asClient();
+  return () => { stopped = true; clearTimeout(timer); reset(); };
+}

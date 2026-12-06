@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {buildWorld, BASE, COUNT_POS, heightAt, inPaddy, ceilAt, FLOOR_Y, MAPS, MAP, HIDES} from './world.js';
 import {makeKid, animKid, LOOKS} from './kid.js';
 import {collide, losClear, rayHit, coverAt, seeRate, newGame, addPlayer, startRound, step, applyHuman, resetNav, nearHide, hideOwner, BOTN, SPEED, COUNT_T} from './sim.js';
-import {makeHost, makeClient, inArtifact} from './net.js';
+import {makeHost, makeClient, inArtifact, onlineCounter} from './net.js';
 import * as A from './audio.js';
 
 const $ = s => document.querySelector(s);
@@ -631,6 +631,8 @@ addEventListener('pointerdown', () => A.init(), {once: true});
 // ---------------- title demo: a bots-only game behind the menu ----------------
 function startDemo() { loadMap(LOBBY.map); demo = newGame(6, 90); demo.auto = true; const names = BOTN.slice().sort(() => Math.random() - .5); for (let i = 0; i < 6; i++) addPlayer(demo, '', names[i], (i * 3 + 1) % LOOKS.length); startRound(demo); demo.t = 4; }
 startDemo();
+function setOnline(n) { document.querySelectorAll('.onl').forEach(e => e.hidden = false); document.querySelectorAll('.onlN').forEach(e => e.textContent = n); }
+onlineCounter(setOnline);
 
 // ---------------- main loop ----------------
 let lastF = now(), T0 = now(), endShown = false, stepAcc = 0;
@@ -690,4 +692,4 @@ requestAnimationFrame(frame);
 requestAnimationFrame(() => { renderer.compile(scene, camera); loadMap.ready = true; const wait = Math.max(0, 1900 - performance.now()); setTimeout(finishLoading, wait); });
 
 // debug hook for tests
-window.__ok = {startRound: g => startRound(g), ff(g, sec) { for (let i = 0; i < sec * 30; i++) step(g, 1 / 30); }, get V() { return V; }, get G() { return G; }, me, cam, get ROLE() { return ROLE; }, get CODE() { return CODE; }, setDusk, HIDES, A, act: () => doAct(), wh: () => doWhistleReq(), tpMe(x, z, yaw) { const p = G.pl.find(q => q.hk === "H"); p.x = x; p.z = z; p.yaw = yaw || 0; p.tp++; cam.yaw = yaw || 0; }};
+window.__ok = {onl: n => setOnline(n), startRound: g => startRound(g), ff(g, sec) { for (let i = 0; i < sec * 30; i++) step(g, 1 / 30); }, get V() { return V; }, get G() { return G; }, me, cam, get ROLE() { return ROLE; }, get CODE() { return CODE; }, setDusk, HIDES, A, act: () => doAct(), wh: () => doWhistleReq(), tpMe(x, z, yaw) { const p = G.pl.find(q => q.hk === "H"); p.x = x; p.z = z; p.yaw = yaw || 0; p.tp++; cam.yaw = yaw || 0; }};

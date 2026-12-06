@@ -50,6 +50,7 @@ a{color:var(--gold)}
 #topbar .lg{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--copper);text-decoration:none}
 #topbar .lg img{height:46px;width:auto}
 #topbar .r{display:flex;gap:8px}
+.onl{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}.onl[hidden]{display:none}.onl i{width:8px;height:8px;border-radius:50%;background:#5bd77a;box-shadow:0 0 8px #5bd77a}#hudR .onl{padding:0 12px;min-height:36px;border-radius:999px;background:rgba(22,12,28,.55);border:1px solid rgba(255,244,228,.22);font-size:14px}
 .pill{min-height:40px;border-radius:999px;padding:4px 16px;font-size:14px;background:rgba(22,12,28,.55);border:1px solid rgba(255,244,228,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .hero{width:min(560px,100%);max-height:100%;overflow:auto;padding:70px 4px 8px;scrollbar-width:none}
 .live{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 10px;border-radius:999px;background:rgba(22,12,28,.5);border:1px solid rgba(255,195,92,.3);font-size:13px;font-weight:700;letter-spacing:.04em}
@@ -188,14 +189,14 @@ table.sc td:last-child{text-align:right;font-weight:800;color:var(--gold)}
 <g class="flame2"><ellipse cx="48" cy="22" rx="16" ry="26" fill="url(#fl)" opacity=".55"/></g><g class="flame"><path d="M48 4c6 10 9 17 9 23a9 9 0 0 1-18 0c0-6 3-13 9-23z" fill="url(#fl)"/><path d="M48 16c3 5 4 9 4 12a4 4 0 0 1-8 0c0-3 1-7 4-12z" fill="#fffbe6"/></g>
 <path d="M30 42h36l-4 8H34z" fill="url(#br)"/><ellipse cx="48" cy="42" rx="20" ry="4" fill="#ffd27a"/><rect x="44" y="50" width="8" height="58" rx="3" fill="url(#br)"/><ellipse cx="48" cy="66" rx="9" ry="4" fill="url(#br)"/><ellipse cx="48" cy="88" rx="7" ry="3.5" fill="url(#br)"/><path d="M26 128c4-14 12-20 22-20s18 6 22 20z" fill="url(#br)"/><ellipse cx="48" cy="130" rx="30" ry="6" fill="url(#br)"/><ellipse cx="48" cy="138" rx="34" ry="5" fill="#3a2208" opacity=".5"/></svg></div><img src="__LOGO__" alt="FrameDrop Interactive"><div class="lbar" id="lbar"><i></i></div><p id="lTip">Lighting the evening lamp...</p><button id="bEnter" class="pri" hidden>Tap to start</button><small>A FrameDrop Interactive game</small></div>
 <div id="fade"></div>
-<header id="topbar"><a class="lg" href="https://www.framedropinteractive.in/" target="_blank" rel="noopener"><img src="__LOGO__" alt="FrameDrop Interactive"></a><div class="r"><button class="pill" id="bSnd" aria-label="Sound">🔊 Sound on</button><button class="pill" id="bHow">How to play</button></div></header>
+<header id="topbar"><a class="lg" href="https://www.framedropinteractive.in/" target="_blank" rel="noopener"><img src="__LOGO__" alt="FrameDrop Interactive"></a><div class="r"><span class="pill onl" hidden title="Players online right now"><i></i>👥 <b class="onlN">1</b><span class="onlT"> online</span></span><button class="pill" id="bSnd" aria-label="Sound">🔊 Sound on</button><button class="pill" id="bHow">How to play</button></div></header>
 <div id="eyes" hidden><div class="lock" id="eL">You are the seeker · eyes closed, you can't move until twenty</div><div id="eN">1</div><div id="eW">ഒന്ന്</div><div id="eS">Counting at the tree. Everyone is running to hide...</div></div>
 <div id="tuck" hidden></div>
 <div id="vig"></div>
 <div id="tags"></div>
 <div id="mapTag" hidden><img src="__LOGO__" alt=""><div><span id="mtN">Tharavadu</span><small id="mtR">Round 1</small></div></div>
 <div id="hud" hidden><div id="phase"><span id="phT">Hide!</span><b id="phC">0:20</b><div id="bar"><i id="barI"></i></div></div><div id="kidsRow"></div><div id="role"></div></div>
-<div id="hudR" hidden><button id="bHelp" aria-label="How to play">?</button><button id="bMute" aria-label="Sound">Sound on</button><button id="bQuit">Leave</button></div>
+<div id="hudR" hidden><span class="onl" hidden title="Players online right now"><i></i>👥 <b class="onlN">1</b></span><button id="bHelp" aria-label="How to play">?</button><button id="bMute" aria-label="Sound">Sound on</button><button id="bQuit">Leave</button></div>
 <div id="compass" hidden><svg viewBox="0 0 24 24" id="cArrow"><circle cx="12" cy="12" r="11" fill="rgba(255,195,92,.18)"/><path d="M12 3.5l5.5 12h-11z" fill="#ffc35c"/></svg><span id="cTxt">Mango tree · 20 m</span></div>
 <div id="prompt" hidden></div>
 <div id="hint" hidden></div>
