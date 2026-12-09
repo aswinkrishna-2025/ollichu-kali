@@ -299,14 +299,14 @@ function endMatch() {
 }
 
 // ── share ──
-function shareText(g) { const me = byId[G.me]; const url = `${location.origin}${location.pathname}?c=${me.id}&s=${g}`; return {text: `⚽ ജില്ലാ പന്തുകളി: ഞാൻ ${me.ml} ജില്ലയ്ക്ക് വേണ്ടി 5-ൽ ${g} ഗോൾ അടിച്ചു! 🔥\nനിന്റെ ജില്ലയ്ക്ക് വേണ്ടി ഇതിനേക്കാൾ അടിക്കാമോ? 👇\n`, url}; }
+function shareText(g) { const me = byId[G.me]; const url = `${location.origin}${location.pathname}?c=${me.id}&s=${g}`; return {text: `⚽ പന്തുകളി: ഞാൻ ${me.ml} ജില്ലയ്ക്ക് വേണ്ടി 5-ൽ ${g} ഗോൾ അടിച്ചു! 🔥\nനിന്റെ ജില്ലയ്ക്ക് വേണ്ടി ഇതിനേക്കാൾ അടിക്കാമോ? 👇\n`, url}; }
 function shareCard(g) {
   const me = byId[G.me]; const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
   const gr = x.createLinearGradient(0, 0, 0, 1350); gr.addColorStop(0, '#2a1432'); gr.addColorStop(0.6, '#5a1e2a'); gr.addColorStop(1, '#ff7a2e'); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1350);
   x.drawImage(renderer.domElement, 0, 0, renderer.domElement.width, renderer.domElement.height * 0.7, 0, 380, 1080, 1080 * renderer.domElement.height * 0.7 / renderer.domElement.width);
   const sh = x.createLinearGradient(0, 300, 0, 1350); sh.addColorStop(0, 'rgba(30,12,36,1)'); sh.addColorStop(0.3, 'rgba(30,12,36,.2)'); sh.addColorStop(0.75, 'rgba(30,12,36,.85)'); x.fillStyle = sh; x.fillRect(0, 300, 1080, 1050);
-  x.textAlign = 'center'; x.fillStyle = '#ffc35c'; { let fs = 120; do { x.font = `800 ${fs}px "Baloo Chettan 2"`; fs -= 4; } while (x.measureText('ജില്ലാ പന്തുകളി').width > 980); } x.fillText('ജില്ലാ പന്തുകളി', 540, 190);
-  x.fillStyle = '#fff'; x.font = '700 40px "Baloo Chettan 2"'; x.fillText('JILLA PANTHUKALI · KERALA PENALTY SHOOTOUT', 540, 260);
+  x.textAlign = 'center'; x.fillStyle = '#ffc35c'; { let fs = 120; do { x.font = `800 ${fs}px "Baloo Chettan 2"`; fs -= 4; } while (x.measureText('പന്തുകളി').width > 980); } x.fillText('പന്തുകളി', 540, 190);
+  x.fillStyle = '#fff'; x.font = '700 40px "Baloo Chettan 2"'; x.fillText('PANTHUKALI · KERALA PENALTY SHOOTOUT', 540, 260);
   x.fillStyle = me.c1; x.beginPath(); x.roundRect(290, 880, 500, 90, 45); x.fill(); x.fillStyle = me.c2; x.font = '800 54px "Baloo Chettan 2"'; x.fillText(me.ml, 540, 945);
   x.fillStyle = '#fff'; x.font = '800 230px "Baloo Chettan 2"'; x.fillText(`${g}/5`, 540, 1170);
   x.font = '700 42px "Baloo Chettan 2"'; x.fillText('തോൽപ്പിക്കാമോ? · play.framedropinteractive.in', 540, 1260);
@@ -316,7 +316,7 @@ function shareCard(g) {
 async function doShare() {
   A.unlock(); const g = G.res.filter(r => r === 'goal').length; const {text, url} = shareText(g);
   try {
-    const blob = await shareCard(g); const file = new File([blob], 'jilla-panthukali.png', {type: 'image/png'});
+    const blob = await shareCard(g); const file = new File([blob], 'panthukali.png', {type: 'image/png'});
     if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text: text + url}); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   open('https://wa.me/?text=' + encodeURIComponent(text + url), '_blank');
@@ -403,7 +403,7 @@ function step(sdt, t) {
 // ── boot ──
 async function boot() {
   resize();
-  try { await Promise.race([Promise.all(['500', '700', '800'].map(w => document.fonts.load(`${w} 40px "Baloo Chettan 2"`, 'ജില്ലാ പന്തുകളി A'))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+  try { await Promise.race([Promise.all(['500', '700', '800'].map(w => document.fonts.load(`${w} 40px "Baloo Chettan 2"`, 'പന്തുകളി A'))), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   setup(); dressPlayers();
   board = createBoard(DISTRICTS.map(d => d.id), st => { $('#onlN').textContent = st.online; if (!$('#board').hidden) renderBoard(); if (!$('#home').hidden) renderLead(); });
   camS.name = 'menu'; camS.t = 1; requestAnimationFrame(t => { last = t; frame(t); });

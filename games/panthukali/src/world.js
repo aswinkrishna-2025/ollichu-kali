@@ -127,7 +127,7 @@ function boards(scene) {
   // advertising boards behind the goal and along the sides
   const tex = canvasTex(2048, 128, (g, w, h) => {
     g.fillStyle = '#16091c'; g.fillRect(0, 0, w, h);
-    const items = [['FrameDrop Interactive', '#ffc35c'], ['ജില്ലാ പന്തുകളി', '#ffffff'], ['JILLA PANTHUKALI', '#ff7a2e'], ['play.framedropinteractive.in', '#9fe7b8']];
+    const items = [['FrameDrop Interactive', '#ffc35c'], ['പന്തുകളി', '#ffffff'], ['PANTHUKALI', '#ff7a2e'], ['play.framedropinteractive.in', '#9fe7b8']];
     let x = 30; g.textBaseline = 'middle';
     for (let r = 0; r < 3; r++) for (const [t, c] of items) { g.font = `800 64px ${FONT}`; g.fillStyle = c; g.fillText(t, x, h / 2 + 4); x += g.measureText(t).width + 70; g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x - 40, 30, 6, 68); }
   }, [1, 1]);
@@ -141,7 +141,7 @@ function banner(scene) {
   const tex = canvasTex(1024, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#c4161c'); gr.addColorStop(1, '#8a0d12'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#ffd45a'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28);
-    g.fillStyle = '#ffe9a8'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 112; do { g.font = `800 ${fs}px ${FONT}`; fs -= 4; } while (g.measureText('ജില്ലാ പന്തുകളി 2026').width > w - 70); g.fillText('ജില്ലാ പന്തുകളി 2026', w / 2, h / 2 - 18);
+    g.fillStyle = '#ffe9a8'; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 112; do { g.font = `800 ${fs}px ${FONT}`; fs -= 4; } while (g.measureText('പന്തുകളി 2026').width > w - 70); g.fillText('പന്തുകളി 2026', w / 2, h / 2 - 18);
     g.font = `700 40px ${FONT}`; g.fillStyle = '#ffffff'; g.fillText('അഖില കേരള പെനാൽറ്റി ഷൂട്ടൗട്ട്', w / 2, h / 2 + 68);
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshBasicMaterial({map: tex, side: THREE.DoubleSide}));
