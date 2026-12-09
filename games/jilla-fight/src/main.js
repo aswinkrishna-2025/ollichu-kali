@@ -208,7 +208,7 @@ function toGoalPlane(sx, sy) {
   const t = -r.ray.origin.z / r.ray.direction.z; return r.ray.origin.clone().addScaledVector(r.ray.direction, t);
 }
 cv.addEventListener('pointerdown', e => {
-  if (mode !== 'aim') return; A.unlock();
+  if (mode !== 'aim' || camS.t < 1) return; A.unlock();
   const b = ballScreen(); const d = Math.hypot(e.clientX - b.x, e.clientY - b.y);
   if (d > Math.max(90, H * 0.12) && e.clientY < H * 0.55) return; // start near the ball (or anywhere low on the screen)
   path = [{x: e.clientX, y: e.clientY, t: performance.now()}]; cv.setPointerCapture(e.pointerId); show('#hint', false);
@@ -395,7 +395,7 @@ function step(sdt, t) {
   const n = Math.max(1, Math.ceil(sdt / 0.008)); for (let i = 0; i < n; i++) { ballStep(sdt / n); keeperStep(sdt / n); }
   if (!K.diving && keeper) keeperIdle(t);
   ballShadow.position.set(ball.position.x, 0.012, ball.position.z); ballShadow.material.opacity = 0.35 * clamp(1 - ball.position.y / 4, 0.1, 1);
-  if (mode === 'aim') { const r = Math.sin(t * 4) * 0.5 + 0.5; ball.scale.setScalar(1 + r * 0.04); ring.visible = true; ring.scale.setScalar(1 + r * 0.25); ring.material.opacity = 0.9 - r * 0.5; } else { ball.scale.setScalar(1); ring.visible = false; }
+  if (mode === 'aim' && camS.t >= 1) { const r = Math.sin(t * 4) * 0.5 + 0.5; ball.scale.setScalar(1 + r * 0.04); ring.visible = true; ring.scale.setScalar(1 + r * 0.25); ring.material.opacity = 0.9 - r * 0.5; } else { ball.scale.setScalar(1); ring.visible = false; }
   if (kicker && mode === 'aim') { kicker.hips.position.y = 0.95 + Math.sin(t * 3) * 0.01; }
   confettiStep(sdt); world.update(t, sdt); camStep(sdt, t);
 }
