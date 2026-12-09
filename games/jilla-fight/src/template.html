@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#170c1c">
+<title>Jilla Fight · ജില്ലാ പോര് · FrameDrop Interactive</title>
+<meta name="description" content="Kerala's 14 districts fight it out in a 3D penalty shootout. Pick your district, take 5 penalties and push it up the live leaderboard. A FrameDrop Interactive game.">
+<meta property="og:title" content="Jilla Fight · ജില്ലാ പോര്">
+<meta property="og:description" content="14 ജില്ലകൾ. 5 പെനാൽറ്റി. നിന്റെ ജില്ലയ്ക്ക് വേണ്ടി ഗോൾ അടിക്കൂ!">
+<meta property="og:image" content="https://play.framedropinteractive.in/assets/jillafight.webp">
+<link rel="icon" href="__LOGO__">
+<style>
+/*__FONTS__*/
+/* VOICE: loud, proud, local-tournament energy; a FrameDrop Interactive game.
+   IDEA: a Kerala sevens ground at golden hour, bamboo gallery, buntings, chenda on every goal.
+   COLOUR: dusk violet ink, sunset gold, district colours on top. TYPE: Baloo Chettan 2. */
+:root{color-scheme:dark;--ink:#fff6e8;--gold:#ffc35c;--flame:#ff7a2e;--copper:#e0a070;--card:rgba(24,13,30,.86);--line:rgba(255,195,92,.28);--glass:rgba(20,10,26,.6);--green:#46d17a;--red:#ff5a4e;--me:#ff7a00;--me2:#7a0019}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#170c1c;color:var(--ink);font:16px/1.45 "Baloo Chettan 2",system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas#cv,canvas#trail{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas#trail{pointer-events:none;z-index:2}
+button{font:inherit;color:inherit;min-height:46px;padding:6px 18px;border-radius:14px;border:2px solid rgba(255,246,232,.24);background:rgba(255,246,232,.08);cursor:pointer;font-weight:700;font-size:17px}
+button:hover{background:rgba(255,246,232,.16)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:linear-gradient(180deg,#ffbf5e,#ef6f22);border-color:#ffd29a;color:#2a1208;box-shadow:0 8px 28px -8px rgba(255,120,40,.7)}
+button.wa{background:linear-gradient(180deg,#3be07a,#1aa557);border-color:#9af0bb;color:#062a14}
+a{color:var(--gold)}
+.ml{font-family:"Baloo Chettan 2",sans-serif}
+/* loading */
+#load{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse 70% 55% at 50% 40%,#3d1b2a,#120910 70%,#08050a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .8s,visibility .8s;padding:20px;text-align:center}
+#load.out{opacity:0;visibility:hidden;pointer-events:none}
+#load img{width:min(150px,34vw)}
+#load h2{margin:4px 0 0;font-size:clamp(40px,10vw,64px);line-height:1.2;background:linear-gradient(180deg,#ffe28a,#ffae45 55%,#ff6a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#load p{margin:0;opacity:.8}
+.ballspin{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ddd 45%,#888);position:relative;animation:bounce 0.9s cubic-bezier(.3,0,.7,1) infinite alternate;box-shadow:0 0 30px rgba(255,190,90,.35)}
+.ballspin:after{content:"";position:absolute;inset:16px;background:#222;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+@keyframes bounce{to{transform:translateY(-26px) rotate(160deg)}}
+#bEnter{min-width:220px;border-radius:999px;font-size:19px;padding:8px 30px}
+#load small{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--copper)}
+/* top bar */
+#top{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) clamp(12px,3vw,40px) 0;pointer-events:none}
+#top>*{pointer-events:auto}
+#top .lg img{height:44px;display:block}
+#top .r{display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:38px;border-radius:999px;padding:3px 14px;font-size:14px;font-weight:700;background:var(--glass);border:1px solid rgba(255,246,232,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+#bSnd{min-height:38px;width:42px;padding:0;border-radius:999px;font-size:17px}
+/* screens */
+.scr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(70px,calc(env(safe-area-inset-top) + 64px)) 16px max(16px,env(safe-area-inset-bottom));overflow:auto}
+.scr.dim{background:linear-gradient(180deg,rgba(18,8,22,.2),rgba(18,8,22,.72) 60%,rgba(18,8,22,.9))}
+#home{justify-content:flex-end;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+.hero{width:min(760px,100%);text-align:center}
+.kick{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--copper);font-weight:700}
+.hero h1{margin:0;white-space:nowrap;padding:0 .1em;font-size:clamp(44px,12.5vw,92px);line-height:1.15;background:linear-gradient(180deg,#ffe28a,#ffae45 55%,#ff6a2a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 rgba(90,28,10,.95)) drop-shadow(0 0 30px rgba(255,140,60,.35))}
+.hero .en{font-weight:800;letter-spacing:.42em;font-size:15px;margin-top:-4px;opacity:.92}
+.hero p.sub{margin:10px auto 14px;font-size:19px;max-width:440px}
+.lead{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 16px}
+.lead span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--glass);border:1px solid rgba(255,246,232,.16);font-size:14px;font-weight:700}
+.lead b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px}
+.btns{display:flex;flex-direction:column;gap:10px;width:min(420px,100%);margin:0 auto}
+.btns .row{display:flex;gap:10px}.btns .row button{flex:1}
+#bPlay{font-size:21px;min-height:58px;border-radius:18px}
+#bPlay small{display:block;font-size:13px;font-weight:600;opacity:.8;margin-top:-4px}
+#chal{width:min(440px,100%);margin:0 auto 14px;padding:10px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(255,122,46,.28),rgba(255,195,92,.12));border:1px solid rgba(255,195,92,.5);font-size:16px;font-weight:700;text-align:center}
+/* pick */
+.card{width:min(720px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px clamp(14px,3vw,26px) 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card h2{margin:0 0 2px;font-size:28px;line-height:1.3}
+.card .s{margin:0 0 14px;opacity:.75}
+#dGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:min(58vh,560px);overflow:auto;padding:2px}
+.dist{position:relative;text-align:left;padding:8px 10px 10px 16px;border-radius:14px;min-height:76px;border:2px solid rgba(255,246,232,.14);background:linear-gradient(135deg,var(--a) 0 7px,rgba(255,246,232,.06) 7px)}
+.dist b{display:block;font-size:16px;line-height:1.25}
+.dist span{display:block;font-size:12px;opacity:.75;line-height:1.3}
+.dist em{display:inline-block;margin-bottom:3px;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;padding:1px 6px;border-radius:6px;background:var(--a);color:var(--b)}
+.dist.sel{border-color:var(--gold);background:linear-gradient(135deg,var(--a) 0 7px,rgba(255,195,92,.16) 7px)}
+.foot{display:flex;gap:10px;margin-top:14px}.foot button{flex:1}
+/* hud */
+#hud{position:fixed;left:0;right:0;top:max(62px,calc(env(safe-area-inset-top) + 56px));z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.vs{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:999px;background:var(--glass);border:1px solid rgba(255,246,232,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:800}
+.tm{display:flex;align-items:center;gap:7px;padding:2px 12px 2px 4px;border-radius:999px}
+.tm i{display:inline-grid;place-items:center;font-style:normal;min-width:40px;height:28px;padding:0 6px;border-radius:999px;font-size:12px;letter-spacing:.06em}
+.sc{font-size:26px;min-width:40px;text-align:center;color:var(--gold)}
+.dots{display:flex;gap:8px}
+.dots b{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,246,232,.35);background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:14px}
+.dots b.g{background:var(--green);border-color:#a6f5c3}.dots b.x{background:var(--red);border-color:#ffb4ad}.dots b.now{border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
+#hint{position:fixed;left:50%;top:max(150px,calc(env(safe-area-inset-top) + 144px));transform:translateX(-50%);z-index:6;pointer-events:none;padding:8px 18px;border-radius:999px;background:var(--glass);border:1px solid rgba(255,246,232,.2);font-weight:700;font-size:16px;white-space:nowrap;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+#bQuit{position:fixed;left:clamp(12px,3vw,40px);bottom:max(18px,env(safe-area-inset-bottom));z-index:7;min-height:40px;font-size:14px;padding:4px 14px;border-radius:999px;background:var(--glass)}
+/* result flash */
+#flash{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#flash b{font-size:clamp(64px,16vw,130px);line-height:1.1;font-weight:800;text-align:center;-webkit-text-stroke:3px rgba(40,12,6,.9);paint-order:stroke fill;animation:pop .55s cubic-bezier(.2,1.6,.4,1) both}
+#flash span{font-size:clamp(18px,4vw,26px);font-weight:800;letter-spacing:.3em;text-transform:uppercase;opacity:.9;animation:pop .55s .08s both}
+#flash.goal b{color:#ffd65a;text-shadow:0 0 40px rgba(255,180,60,.7)}
+#flash.save b,#flash.miss b,#flash.post b{color:#fff}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+/* end */
+#end .card{width:min(460px,100%);text-align:center}
+.big{font-size:84px;font-weight:800;line-height:1;margin:6px 0 0;color:var(--gold)}
+.big small{font-size:36px;opacity:.6}
+#eDots{justify-content:center;margin:12px 0}
+#eMsg{font-size:20px;font-weight:700;margin:4px 0 6px}
+#eCon{margin:0 0 4px;opacity:.85}
+#eRank{margin:0 0 14px;font-weight:800;color:var(--gold)}
+.eT{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+/* board */
+#board .card{width:min(560px,100%)}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{min-height:38px;font-size:14px;border-radius:999px;padding:2px 14px}.tabs button.on{background:var(--ink);color:#2a1208;border-color:var(--ink)}
+#bList{display:flex;flex-direction:column;gap:6px;max-height:min(56vh,600px);overflow:auto}
+.lr{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:7px 12px;border-radius:12px;background:rgba(255,246,232,.05);position:relative;overflow:hidden}
+.lr .bar{position:absolute;left:0;top:0;bottom:0;opacity:.22;border-radius:12px}
+.lr>*{position:relative}
+.lr .n{font-weight:800;text-align:center}
+.lr .nm b{display:block;line-height:1.2}.lr .nm span{font-size:12px;opacity:.7}
+.lr .v{text-align:right;font-weight:800}.lr .v span{display:block;font-size:12px;font-weight:600;opacity:.7}
+.lr.me{outline:2px solid var(--gold)}
+.lv{font-size:13px;opacity:.85}
+#how .card{width:min(520px,100%)}
+#how ol{padding-left:22px;margin:6px 0 12px;font-size:17px}#how li{margin:6px 0}
+#toast{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:40;padding:10px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700}
+@media (max-height:620px){.hero h1{font-size:54px}.hero p.sub{margin:4px auto 8px}#bPlay{min-height:50px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="trail"></canvas>
+<div id="load">
+  <img src="__LOGO__" alt="FrameDrop Interactive">
+  <h2>ജില്ലാ പോര്</h2>
+  <div class="ballspin" id="lBall"></div>
+  <p id="lTip">ഗ്രൗണ്ട് ഒരുങ്ങുന്നു…</p>
+  <button class="pri" id="bEnter" hidden>⚽ കളിക്കാം · Tap to play</button>
+  <small>FrameDrop Interactive</small>
+</div>
+<div id="top" hidden>
+  <a class="lg" href="https://www.framedropinteractive.in/" target="_blank" rel="noopener"><img src="__LOGO__" alt="FrameDrop Interactive"></a>
+  <div class="r"><span class="pill" id="onl" title="Players online now"><i></i><span id="onlN">1</span> online</span><button id="bSnd" aria-label="Sound on or off">🔊</button></div>
+</div>
+<section id="home" class="scr dim" hidden>
+  <div class="hero">
+    <div class="kick">FrameDrop Interactive presents</div>
+    <h1>ജില്ലാ പോര്</h1>
+    <div class="en">JILLA FIGHT</div>
+    <p class="sub">14 ജില്ലകൾ. 5 പെനാൽറ്റി.<br>നിന്റെ ജില്ലയെ ഒന്നാമതെത്തിക്കൂ! 🏆</p>
+    <div id="chal" hidden></div>
+    <div class="lead" id="hLead"></div>
+    <div class="btns">
+      <button class="pri" id="bPlay">⚽ കളിക്കൂ</button>
+      <div class="row"><button id="bPick">ജില്ല മാറ്റാം</button><button id="bBoard">🏆 ലീഡർബോർഡ്</button></div>
+      <div class="row"><button id="bHow">എങ്ങനെ കളിക്കാം?</button></div>
+    </div>
+  </div>
+</section>
+<section id="pick" class="scr dim" hidden>
+  <div class="card">
+    <h2>നിന്റെ ജില്ല ഏതാ?</h2>
+    <p class="s">Pick your district. Every goal you score counts for it on the live leaderboard.</p>
+    <div id="dGrid"></div>
+    <div class="foot"><button id="bPickBack">← തിരികെ</button><button class="pri" id="bPickGo">⚽ കളി തുടങ്ങാം</button></div>
+  </div>
+</section>
+<div id="hud" hidden>
+  <div class="vs"><span class="tm" id="hMe"></span><span class="sc" id="hSc">0</span><span class="tm" id="hRiv"></span></div>
+  <div class="dots" id="hDots"></div>
+</div>
+<div id="hint" hidden>⚽ പന്തിൽ നിന്ന് ഗോളിലേക്ക് വരയ്ക്കൂ</div>
+<button id="bQuit" hidden>✕ നിർത്താം</button>
+<div id="flash" hidden><b></b><span></span></div>
+<section id="end" class="scr dim" hidden>
+  <div class="card">
+    <div class="eT" id="eT"></div>
+    <div class="big"><span id="eG">0</span><small>/5</small></div>
+    <div class="dots" id="eDots"></div>
+    <p id="eMsg"></p>
+    <p id="eCon"></p>
+    <p id="eRank"></p>
+    <div class="btns">
+      <button class="wa" id="bShare">📲 WhatsApp-ൽ ചലഞ്ച് ചെയ്യൂ</button>
+      <div class="row"><button class="pri" id="bAgain">🔁 വീണ്ടും</button><button id="bEBoard">🏆 ലീഡർബോർഡ്</button></div>
+      <button id="bEHome">← ഹോം</button>
+    </div>
+  </div>
+</section>
+<section id="board" class="scr dim" hidden>
+  <div class="card">
+    <h2>🏆 ജില്ലാ ലീഡർബോർഡ്</h2>
+    <p class="s lv" id="bLive">● Live · all players</p>
+    <div class="tabs"><button class="on" data-k="g">ഗോളുകൾ</button><button data-k="a">കൃത്യത %</button></div>
+    <div id="bList"></div>
+    <div class="foot"><button id="bBBack">← തിരികെ</button><button class="pri" id="bBPlay">⚽ കളിക്കൂ</button></div>
+  </div>
+</section>
+<section id="how" class="scr dim" hidden>
+  <div class="card">
+    <h2>എങ്ങനെ കളിക്കാം?</h2>
+    <ol>
+      <li>നിന്റെ <b>ജില്ല</b> തിരഞ്ഞെടുക്കൂ. Pick your district.</li>
+      <li><b>പന്തിൽ</b> നിന്ന് ഗോളിലേക്ക് വിരൽ കൊണ്ട് വരയ്ക്കൂ. Draw from the ball to where you want it to go.</li>
+      <li>വളച്ച് വരച്ചാൽ പന്ത് <b>വളയും</b>. Curve the line to bend the shot. Swipe faster for more power.</li>
+      <li>5 പെനാൽറ്റി. ഓരോ ഗോളും ജില്ലയുടെ <b>ലീഡർബോർഡിലേക്ക്</b>. Every goal counts for your district.</li>
+      <li>സ്കോർ WhatsApp-ൽ ഷെയർ ചെയ്ത് കൂട്ടുകാരെ ചലഞ്ച് ചെയ്യൂ!</li>
+    </ol>
+    <div class="foot"><button class="pri" id="bHowOk">മനസ്സിലായി 👍</button></div>
+  </div>
+</section>
+<div id="toast" hidden></div>
+<script>/*__APP__*/</script>
+</body>
+</html>

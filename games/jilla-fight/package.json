@@ -1,0 +1,13 @@
+{
+  "name": "jilla-fight",
+  "private": true,
+  "description": "Jilla Fight (ജില്ലാ പോര്): Kerala district penalty shootout by FrameDrop Interactive",
+  "type": "module",
+  "scripts": { "build": "node build.mjs && cp dist/index.html ../../docs/jilla-fight/index.html" },
+  "dependencies": {
+    "@fontsource/baloo-chettan-2": "^5.2.0",
+    "esbuild": "^0.28.2",
+    "peerjs": "1.5.4",
+    "three": "0.170.0"
+  }
+}

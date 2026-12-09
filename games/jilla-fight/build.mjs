@@ -1,0 +1,12 @@
+import * as esbuild from 'esbuild';
+import fs from 'fs';
+const r = await esbuild.build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',write:false,target:['es2020'],legalComments:'none'});
+let js = r.outputFiles[0].text.replace(/<\/script/gi,'<\\/script');
+const logo='data:image/webp;base64,'+fs.readFileSync('src/assets/lockup.webp').toString('base64');
+const F='node_modules/@fontsource/baloo-chettan-2/files/';
+const ranges={malayalam:'U+0307,U+0323,U+0951-0952,U+0964-0965,U+0D00-0D7F,U+1CDA,U+1CF2,U+200C-200D,U+20B9,U+25CC',latin:'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'};
+let fonts='';
+for (const w of [500,700,800]) for (const s of ['malayalam','latin']) fonts+=`@font-face{font-family:"Baloo Chettan 2";font-style:normal;font-display:swap;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(F+`baloo-chettan-2-${s}-${w}-normal.woff2`).toString('base64')}) format("woff2");unicode-range:${ranges[s]}}\n`;
+const html = fs.readFileSync('src/template.html','utf8').replaceAll('__LOGO__',logo).replace('/*__FONTS__*/',()=>fonts).replace('/*__APP__*/',()=>js);
+fs.mkdirSync('dist',{recursive:true}); fs.writeFileSync('dist/index.html',html);
+console.log('ok', (html.length/1024).toFixed(0)+'KB');
