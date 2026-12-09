@@ -132,12 +132,12 @@ function startMatch() {
   if (!myD) { openPick(); return; }
   store.set('jf_dist', myD);
   let riv = challenge && challenge.d !== myD ? challenge.d : pick(DISTRICTS.filter(d => d.id !== myD)).id;
-  G = {me: myD, riv, res: [], n: 0};
+  timers.length = 0; RU = null; G = {me: myD, riv, res: [], n: 0};
   dressPlayers(); hideAll(); show('#hud'); show('#bQuit'); renderHud();
-  A.whistle(0.5); camGo('aim', 1.0); setTimeout(() => toAim(), 900);
+  A.whistle(0.5); camGo('aim', 1.0); after(900, () => toAim());
 }
 function toAim() {
-  mode = 'aim'; ball.position.copy(SPOT); ball.rotation.set(0, 0, 0); B.v.set(0, 0, 0); B.state = 'rest';
+  mode = 'aim'; ball.position.copy(SPOT); ball.rotation.set(0, 0, 0); B.v.set(0, 0, 0); B.state = 'rest'; B.crossed = false; B.outcome = null; B.t = 0;
   resetPlayers(); show('#hint'); $('#hint').textContent = G.n === 0 ? '⚽ പന്തിൽ നിന്ന് ഗോളിലേക്ക് വരയ്ക്കൂ' : pick(['⚽ വരച്ച് അടിക്കൂ', '↪ വളച്ച് വരച്ചാൽ പന്ത് വളയും', '⚡ വേഗത്തിൽ വരച്ചാൽ പവർ കൂടും']);
   A.tension(true); renderHud();
 }
@@ -197,7 +197,7 @@ function cross(dt) {
   else out = y >= GH ? 'over' : 'wide';
   if (out !== 'goal' && out !== 'save' && out !== 'post') B.ax *= 0.3;
   B.outcome = out; B.netted = false;
-  if (!window.__jfSim) setTimeout(() => result(out), out === 'goal' ? 350 : 250);
+  if (!window.__jfSim) after(out === 'goal' ? 350 : 250, () => result(out));
 }
 
 // ── drawing the shot ──
@@ -238,11 +238,12 @@ function fireFromPath(P) {
   const T = clamp(1.02 - speed * 0.17, 0.5, 1.0);
   runUp(() => shoot(px, py, T, bend));
 }
-function runUp(after) {
-  mode = 'run'; const t0 = performance.now(); const from = kicker.g.position.clone(), to = new THREE.Vector3(-0.32, 0, 11.38);
-  const step = () => { const k = clamp((performance.now() - t0) / 380, 0, 1); kicker.g.position.lerpVectors(from, to, k); pose(kicker, k * 9, k > 0.8 ? (k - 0.8) * 8 : 0);
-    if (k < 1) requestAnimationFrame(step); else { pose(kicker, 0, 1.3); after(); setTimeout(() => pose(kicker, 0, 0), 300); } };
-  step();
+let RU = null;
+function runUp(then) { mode = 'run'; RU = {t: 0, from: kicker.g.position.clone(), to: new THREE.Vector3(-0.34, 0, 11.4), then}; }
+function runStep(dt) {
+  if (!RU) return; RU.t += dt; const k = clamp(RU.t / 0.38, 0, 1);
+  kicker.g.position.lerpVectors(RU.from, RU.to, k); pose(kicker, k * 9, k > 0.8 ? (k - 0.8) * 8 : 0);
+  if (k >= 1) { const f = RU.then; RU = null; pose(kicker, 0, 1.3); f(); after(300, () => pose(kicker, 0, 0)); }
 }
 function drawTrail(P, a) {
   tg.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); tg.clearRect(0, 0, W, H); if (P.length < 2) return;
@@ -266,7 +267,7 @@ function result(out) {
   fl.querySelector('b').textContent = ph[0]; fl.querySelector('span').textContent = ph[1]; show(fl, false); void fl.offsetWidth; show(fl);
   if (goal) { A.roar(true); A.melam(14); world.crowd.cheer(3); burst(byId[G.me]); } else if (out === 'save') { A.groan(); world.crowd.cheer(1.2); } else { A.groan(); }
   renderHud(); mode = 'after';
-  setTimeout(() => { show(fl, false); if (G.n >= 5) endMatch(); else { camGo('aim', 0.6); toAim(); } }, goal ? 2300 : 1800);
+  after(goal ? 2300 : 1800, () => { show(fl, false); if (G.n >= 5) endMatch(); else { camGo('aim', 0.6); toAim(); } });
 }
 function burst(d) {
   const N = 260; const geo = new THREE.BufferGeometry(); const pos = new Float32Array(N * 3), col = new Float32Array(N * 3); const vel = [];
@@ -342,6 +343,7 @@ function renderLead() {
 // ── screens ──
 function hideAll() { for (const s of ['#home', '#pick', '#end', '#board', '#how', '#hud', '#hint', '#bQuit', '#flash']) show(s, false); }
 function goHome() {
+  timers.length = 0; RU = null; B.state = 'rest'; K.diving = false;
   mode = 'menu'; G = null; hideAll(); show('#home'); show('#top'); camGo('menu', 1.5); renderLead();
   $('#bPlay').innerHTML = myD ? `⚽ ${byId[myD].ml}-നായി കളിക്കൂ`.replace('-നായി', ' ജില്ലയ്ക്കായി') + `<small>${byId[myD].en}</small>` : '⚽ കളിക്കൂ<small>Pick your district</small>';
   if (challenge) { const c = byId[challenge.d]; show('#chal'); $('#chal').innerHTML = `📣 <span style="color:${c.c1 === '#0d1b4c' ? '#ff6f3c' : c.c1}">${c.ml}</span> ജില്ലക്കാരുടെ ചലഞ്ച്: <b>${challenge.s}/5</b>. തോൽപ്പിക്കാമോ?`; }
@@ -377,6 +379,8 @@ function camStep(dt, t) {
 
 // ── main loop ──
 let last = performance.now(), T = 0, slow = 1;
+const timers = []; function after(ms, fn) { timers.push({t: T + ms / 1000, fn}); }
+function runTimers() { for (let i = timers.length - 1; i >= 0; i--) if (timers[i].t <= T) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
 function frame(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   // slow motion as the ball reaches the goal
@@ -387,6 +391,7 @@ function frame(now) {
   if (!Q.has('cap')) requestAnimationFrame(frame);
 }
 function step(sdt, t) {
+  runTimers(); runStep(sdt);
   const n = Math.max(1, Math.ceil(sdt / 0.008)); for (let i = 0; i < n; i++) { ballStep(sdt / n); keeperStep(sdt / n); }
   if (!K.diving && keeper) keeperIdle(t);
   ballShadow.position.set(ball.position.x, 0.012, ball.position.z); ballShadow.material.opacity = 0.35 * clamp(1 - ball.position.y / 4, 0.1, 1);
@@ -418,7 +423,7 @@ $('#bHowOk').onclick = goHome;
 $('#bAgain').onclick = () => startMatch();
 $('#bEHome').onclick = goHome;
 $('#bShare').onclick = doShare;
-$('#bQuit').onclick = () => { B.state = 'rest'; K.diving = false; goHome(); };
+$('#bQuit').onclick = () => { B.state = 'rest'; K.diving = false; RU = null; timers.length = 0; goHome(); };
 $('#bSnd').onclick = () => { A.unlock(); A.setMuted(!A.isMuted()); $('#bSnd').textContent = A.isMuted() ? '🔇' : '🔊'; };
 document.querySelectorAll('#board .tabs button').forEach(b => b.onclick = () => { sortK = b.dataset.k; document.querySelectorAll('#board .tabs button').forEach(x => x.classList.toggle('on', x === b)); renderBoard(); });
 function toast(m) { const t = $('#toast'); t.textContent = m; show(t); clearTimeout(toast.t); toast.t = setTimeout(() => show(t, false), 1800); }
