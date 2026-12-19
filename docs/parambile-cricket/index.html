@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="./logo.webp"><title>Parambile Cricket · FrameDrop Interactive</title>
+<meta name="theme-color" content="#102932"><meta name="description" content="One over. Six friends. One very expensive window. Play Kerala neighbourhood cricket online.">
+<link rel="canonical" href="https://play.framedropinteractive.in/parambile-cricket/">
+<meta property="og:title" content="Parambile Cricket · പറമ്പിലെ ക്രിക്കറ്റ്">
+<meta property="og:url" content="https://play.framedropinteractive.in/parambile-cricket/">
+<meta property="og:image" content="https://play.framedropinteractive.in/assets/parambile-cricket.jpg">
+<meta property="og:description" content="One over each. Play backyard cricket with 2–6 friends in Kerala. Break a window and everyone runs!">
+<link rel="stylesheet" href="./style.css"></head>
+<body>
+<canvas id="ground" aria-label="A neighbourhood cricket pitch under coconut palms"></canvas>
+<div class="shade"></div>
+<header><a class="logo" href="https://www.framedropinteractive.in/" target="_blank" rel="noopener"><img src="./logo.webp" alt="FrameDrop Interactive"></a>
+<div class="utils"><span class="connection"><i></i><span id="net">Connecting</span></span><button class="icon" id="sound" aria-label="Toggle sound" title="Sound"></button><button class="icon" id="help" aria-label="How to play" title="How to play">?</button></div></header>
+<main id="ui"></main>
+<div id="notice" role="status"></div>
+<dialog id="guide"><button class="close" aria-label="Close">×</button><b class="eyebrow">THE LOCAL RULES</b><h2>How to play</h2>
+<p><strong>Play online</strong> • Create a room and share the link. The host must keep this tab active. Closing or refreshing it ends the match.</p>
+<p><strong>One over each</strong> • Everyone bats for six balls. Most runs wins. On a tie, share the win.</p>
+<p><strong>Bowling</strong> • Pick a delivery. Wait too long and the game bowls for you.</p>
+<p><strong>Batting</strong> • Tap a shot as the marker reaches the yellow band. Straight is safest. A clean shot left can smash the window. A late or early right shot can land in the well.</p>
+<p><strong>Fielding</strong> • The named fielder taps the catch target before the ball lands. A catch, miss or lost ball scores zero.</p>
+<p><strong>Run!</strong> • If the glass breaks, everyone taps 14 times to escape. The batter earns four runs for getting away.</p>
+<p class="fine">On a keyboard, use ← ↑ → for shots or bowling and Space to sprint or catch.</p><button class="primary close-guide">Got it</button></dialog>
+<dialog id="confirm"><h2>Leave match?</h2><p>Leaving as host closes the room.</p><button id="exit" class="primary">Leave room</button><button class="plain cancel">Stay in game</button></dialog>
+<script src="./peerjs.min.js"></script>
+<script type="module" src="./client.js"></script>
+</body></html>

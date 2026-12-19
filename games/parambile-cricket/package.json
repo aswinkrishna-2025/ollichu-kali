@@ -1,0 +1,17 @@
+{
+  "name": "parambile-cricket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node preview.mjs",
+    "test": "node --test test.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/dm-sans": "^5.2.0",
+    "peerjs": "1.5.4"
+  }
+}
