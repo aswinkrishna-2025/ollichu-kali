@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Manjeru: Snowball Combat</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="A free 3D snowball battle with friends in a snowy Kerala. 4 maps, 8 characters, hiding places, snow walls and refill cans. Last one standing wins. Play in your browser on PC or phone.">
+<meta name="description" content="A free 3D snowball battle with friends. 4 snowy maps, 8 characters, hiding places, snow walls and refill cans. Last one standing wins. Play in your browser on PC or phone.">
 <meta name="theme-color" content="#120c22">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,21 +59,23 @@
   <div class="word"><h1>MANJERU</h1><p>SNOWBALL COMBAT</p></div>
   <div class="sheet">
     <div id="chal" hidden></div>
-    <div class="row me"><input id="name" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="who1" id="bChar"><i id="face"></i><span><b id="cName">UNNI</b><small>Change</small></span></button></div>
+    <div class="row me"><input id="name" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="who1" id="bChar"><i id="face"></i><span><b id="cName">LEO</b><small>Change</small></span></button></div>
     <button class="btn gold xl" id="bPlay"><b>PLAY ONLINE</b><small>Last one standing wins</small></button>
     <button class="btn flame" id="bFriends"><b>PLAY WITH FRIENDS</b></button>
-    <div class="row two"><button class="btn glass" id="bSolo"><b>SOLO</b></button><button class="btn glass" id="bCode"><b>JOIN CODE</b></button></div>
+    <div class="row two"><button class="btn glass" id="bSolo"><b>SOLO</b></button><button class="btn glass" id="bCode"><b>JOIN CODE</b></button><button class="btn glass" id="bShop"><b>👑 SHOP</b></button></div>
     <div class="row foot"><a class="lnk" id="tFollow" href="https://www.instagram.com/framedropinteractive" target="_blank" rel="noopener">📸 @framedropinteractive</a><span class="lnk" id="tBest"></span></div>
   </div>
 </section>
 
 <section id="pick" hidden>
   <div class="pk">
-    <h2>CHOOSE YOUR CHARACTER</h2>
-    <div class="grid" id="pGrid"></div>
+    <div class="tabs"><button id="tabC">CHARACTERS</button><button id="tabS">👑 SHOP</button></div>
+    <div class="grid" id="pGrid"></div><div class="grid sg" id="sGrid" hidden></div>
     <div class="pi"><div class="pn"><b id="pName"></b><span id="pRole"></span></div><p id="pPerk"></p><div class="bars" id="pBars"></div></div>
     <div class="dots" id="pCol"></div>
-    <div class="row hat"><button class="ar" id="hPrev" aria-label="Previous hat">‹</button><div id="hName"></div><button class="ar" id="hNext" aria-label="Next hat">›</button></div>
+    <div class="row hat" id="pHat"><button class="ar" id="hPrev" aria-label="Previous hat">‹</button><div id="hName"></div><button class="ar" id="hNext" aria-label="Next hat">›</button></div>
+    <button class="btn glass" id="pOff" hidden><b id="pOffT"></b></button>
+    <div class="row two" id="pBuy" hidden><button class="btn gold" id="sBuy"><b></b><small></small></button><button class="btn flame" id="sTry"><b>TRY IT FREE</b><small>One solo round</small></button></div>
     <button class="btn gold" id="pOk"><b>READY</b></button>
   </div>
 </section>
@@ -100,7 +102,7 @@
   </div>
 </section>
 
-<div id="mload" hidden><div class="mi" id="mImg"></div><div class="ms"></div><img class="ml" src="logo.webp" alt="FrameDrop Interactive"><div class="mt"><small id="mSmall">NOW ENTERING</small><b id="mName"></b><span id="mTag"></span></div><div class="mb2"><p id="mTip"></p><div class="keys" id="mKeys"></div><div class="bar"><i id="mBar"></i></div></div></div>
+<div id="mload" hidden><div class="mi" id="mBg"></div><div class="lc"><div class="lp" id="mImg"></div><div class="lt"><img class="ml" src="logo.webp" alt="FrameDrop Interactive"><div class="mt"><small id="mSmall">NOW ENTERING</small><b id="mName"></b><span id="mTag"></span></div><p id="mTip"></p><div class="keys" id="mKeys"></div><div class="bar"><i id="mBar"></i></div></div></div></div>
 <div id="modal" hidden><div class="mb" id="mbody"></div></div>
 <div id="toast"></div>
 <div id="intro"><div class="fl"></div><div class="lg"><img src="logo.webp" alt="FrameDrop Interactive"><span></span></div><div class="ln"></div><div class="lo"><div class="bar"><i id="iBar"></i></div><p id="iTxt">LOADING</p></div></div>
