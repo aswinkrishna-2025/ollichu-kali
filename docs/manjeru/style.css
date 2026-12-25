@@ -126,3 +126,5 @@ kbd{font:800 13px/1 "Baloo Chettan 2",sans-serif;background:#fff;color:var(--ink
 @media (max-aspect-ratio:1/1) and (max-height:700px){.btn{padding:8px 12px 5px}.sheet{gap:8px}.word h1{font-size:min(17vw,62px)}.pk{gap:6px;padding:10px 12px}.pn b{font-size:22px}#eList{max-height:17vh}.xl b{font-size:22px}}
 @media (max-width:350px){#top small{display:none}#mini{width:88px;height:88px}.foot{font-size:12px}}
 @media (prefers-reduced-motion:reduce){#hint,#hp.low,#stt.hot{animation:none}}
+/* big screens: a bigger display, like on a TV */
+@media(min-width:1600px) and (min-height:820px){#top,#stat,#kit,#hint,#feed,.corner,#out{zoom:1.25}}
