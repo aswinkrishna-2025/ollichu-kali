@@ -1,6 +1,6 @@
 // Keeps a copy of the game on the device, so solo play also works without internet.
 // The newest version always wins when there is a connection. Change V when files are renamed or removed.
-const V = 'manjeru-3', CORE = ['./', 'style.css', 'logo.webp', 'chars.webp', 'wear.webp', 'manifest.webmanifest', 'privacy.html', 'icons/icon-192.png', 'icons/icon-512.png',
+const V = 'manjeru-4', CORE = ['./', 'style.css', 'logo.webp', 'chars.webp', 'wear.webp', 'manifest.webmanifest', 'privacy.html', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['main', 'sim', 'map', 'props', 'body', 'world', 'geo', 'fx', 'kid', 'suits', 'goods', 'shop', 'audio', 'net', 'ui', 'share', 'save', 'input'].map(f => `js/${f}.js`),
   ...['three.module.min', 'three.core.min', 'peerjs.min'].map(f => `vendor/${f}.js`), ...[0, 1, 2, 3].map(i => `maps/${i}.webp`),
   ...['latin-500', 'latin-700', 'latin-800', 'ml-500', 'ml-700', 'ml-800'].map(f => `fonts/baloo-${f}.woff2`)];
