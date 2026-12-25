@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Manjeru: Snowball Combat</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="A free 3D snowball battle with friends in a snowy Kerala. 4 maps, 8 characters, hiding places, snow walls and refill cans. Last one standing wins. Play in your browser on PC or phone.">
+<meta name="theme-color" content="#120c22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manjeru">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MANJERU ❄️ Snowball combat with friends">
+<meta property="og:description" content="Hide, build snow walls, throw. Last one standing wins. 4 maps, 8 characters. Free, on PC and phone.">
+<meta property="og:image" content="https://play.framedropinteractive.in/manjeru/og.jpg">
+<meta property="og:url" content="https://play.framedropinteractive.in/manjeru/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/baloo-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<canvas id="c"></canvas>
+<div id="frost"></div><div id="cold"></div>
+<canvas id="snow"></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u><b></b></div>
+  <div id="hurt"></div>
+  <div id="top"><div id="alive"><b>8</b><small>LEFT</small></div><div id="stt"><i>❄️</i><b>0:40</b></div><div id="kos"><b>0</b><small>K.O.</small></div></div>
+  <div class="corner"><canvas id="mini"></canvas><button class="ib" id="bMenu" aria-label="Menu">☰</button><button class="ib" id="emo" aria-label="Say something">😜</button></div>
+  <div id="feed"></div>
+  <div id="emos" hidden></div>
+  <div id="stat">
+    <div id="pows"></div>
+    <div id="ammo"></div>
+    <div id="hp"><span id="hpn">100</span><div class="hb"><i id="hpl"></i><i id="hpf"></i><i id="hps"></i></div></div>
+  </div>
+  <div id="kit"><div id="kWall"><kbd>Q</kbd><span>🧱</span><b>2</b></div><div id="kHide"><kbd>E</kbd><span>⛄</span></div></div>
+  <div id="stick"><i></i></div>
+  <div id="tc">
+    <button id="tFire" aria-label="Throw"><span>❄️</span></button><button id="tJump" aria-label="Jump">⤒</button><button id="tDuck" aria-label="Crouch or slide">⤓</button><button id="tWall" aria-label="Snow wall">🧱<b>2</b></button><button id="tHide" aria-label="Pretend to be a snowman">⛄</button>
+  </div>
+  <div id="hint" hidden></div>
+  <div id="out" hidden><div><b id="oHead"></b><span id="oSub"></span></div><div class="row"><button class="btn glass" id="oWatch"><b>👁 Watch next</b></button><button class="btn gold" id="oAgain"><b>Play again</b></button></div></div>
+</div>
+<div id="big" aria-live="polite"></div>
+<div id="call"></div>
+
+<section id="title" hidden>
+  <header>
+    <a class="fd" href="https://www.framedropinteractive.in/" target="_blank" rel="noopener"><img src="logo.webp" alt="FrameDrop Interactive"></a><span class="sp"></span>
+    <button class="ib" id="tFull" aria-label="Full screen">⛶</button><button class="ib" id="tSet" aria-label="Settings">⚙</button>
+  </header>
+  <div class="word"><h1>MANJERU</h1><p>SNOWBALL COMBAT</p></div>
+  <div class="sheet">
+    <div id="chal" hidden></div>
+    <div class="row me"><input id="name" maxlength="12" placeholder="Your name" autocomplete="off" spellcheck="false" aria-label="Your name"><button class="who1" id="bChar"><i id="face"></i><span><b id="cName">UNNI</b><small>Change</small></span></button></div>
+    <button class="btn gold xl" id="bPlay"><b>PLAY ONLINE</b><small>Last one standing wins</small></button>
+    <button class="btn flame" id="bFriends"><b>PLAY WITH FRIENDS</b></button>
+    <div class="row two"><button class="btn glass" id="bSolo"><b>SOLO</b></button><button class="btn glass" id="bCode"><b>JOIN CODE</b></button></div>
+    <div class="row foot"><a class="lnk" id="tFollow" href="https://www.instagram.com/framedropinteractive" target="_blank" rel="noopener">📸 @framedropinteractive</a><span class="lnk" id="tBest"></span></div>
+  </div>
+</section>
+
+<section id="pick" hidden>
+  <div class="pk">
+    <h2>CHOOSE YOUR CHARACTER</h2>
+    <div class="grid" id="pGrid"></div>
+    <div class="pi"><div class="pn"><b id="pName"></b><span id="pRole"></span></div><p id="pPerk"></p><div class="bars" id="pBars"></div></div>
+    <div class="dots" id="pCol"></div>
+    <div class="row hat"><button class="ar" id="hPrev" aria-label="Previous hat">‹</button><div id="hName"></div><button class="ar" id="hNext" aria-label="Next hat">›</button></div>
+    <button class="btn gold" id="pOk"><b>READY</b></button>
+  </div>
+</section>
+
+<section id="lobby" hidden>
+  <div class="lb">
+    <div class="row cr"><div class="codebox"><small>ROOM CODE</small><b id="code">ABCD</b></div><div class="who" id="who"></div></div>
+    <div class="row two"><button class="btn wa" id="bWa"><b>💬 Invite</b></button><button class="btn glass" id="bCopy"><b>🔗 Copy link</b></button></div>
+    <div class="row two"><button class="btn glass" id="bMap"><b id="bMapT">🗺️ Snow Village</b></button><button class="btn glass" id="bMode"><b id="bModeT">⚔️ Free for all</b></button></div>
+    <button class="btn gold" id="bGo"><b>START THE FIGHT</b></button>
+    <small class="nt" id="lNote">Warm up while you wait</small>
+  </div>
+</section>
+
+<section id="end" hidden>
+  <div class="es">
+    <div class="rankline"><b id="eRank"></b><span id="eSub"></span></div>
+    <div id="eNew" hidden></div>
+    <ol id="eList"></ol>
+    <div id="eAw"></div>
+    <button class="btn gold" id="eNext"><b>NEXT ROUND</b><small id="eNextS"></small></button>
+    <div class="row two"><button class="btn flame" id="bShare"><b>📸 Share</b></button><button class="btn wa" id="bEInv"><b>💬 Challenge</b></button></div>
+    <div class="row foot"><button class="lnk" id="bEHome">🏠 Home</button><button class="lnk" id="bEChar">👕 Character</button><a class="lnk" id="eFollow" href="https://www.instagram.com/framedropinteractive" target="_blank" rel="noopener">📸 Follow</a></div>
+  </div>
+</section>
+
+<div id="mload" hidden><div class="mi" id="mImg"></div><div class="ms"></div><img class="ml" src="logo.webp" alt="FrameDrop Interactive"><div class="mt"><small id="mSmall">NOW ENTERING</small><b id="mName"></b><span id="mTag"></span></div><div class="mb2"><p id="mTip"></p><div class="keys" id="mKeys"></div><div class="bar"><i id="mBar"></i></div></div></div>
+<div id="modal" hidden><div class="mb" id="mbody"></div></div>
+<div id="toast"></div>
+<div id="intro"><div class="fl"></div><div class="lg"><img src="logo.webp" alt="FrameDrop Interactive"><span></span></div><div class="ln"></div><div class="lo"><div class="bar"><i id="iBar"></i></div><p id="iTxt">LOADING</p></div></div>
+<script src="vendor/peerjs.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
