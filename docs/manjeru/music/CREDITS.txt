@@ -1,0 +1,13 @@
+MUSIC IN MANJERU
+All tracks are CC0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/).
+They may be used in commercial games and need no credit. We say thank you anyway:
+
+menu.aac       "Ubermensch [Main Menu]" by CleytonKauffman         https://opengameart.org/content/epic-main-menu-theme-loop
+village.aac    "Battle Theme A" by cynicmusic, looped by Ferk      https://opengameart.org/content/cynic-battle-loop
+backwater.aac  "Determined Pursuit" by Emma_MA                     https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+hills.aac      "JRPG Epic Rock Battle Theme #1" by HydroGene       https://opengameart.org/content/jrpg-epic-rock-battle-theme-1
+fair.aac       "Fighting is not an option" by CleytonKauffman      https://opengameart.org/content/rpg-battle-theme-ii
+final.aac      "Boss Battle Music" by Juhani Junkala (SubspaceAudio) https://opengameart.org/content/boss-battle-music
+winners.aac    "Victory Theme for RPG" by cynicmusic               https://opengameart.org/content/victory-theme-for-rpg
+
+Changed by us: volume levelled and saved as AAC. Checked on 25 December 2026.
