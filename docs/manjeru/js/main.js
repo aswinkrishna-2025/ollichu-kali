@@ -305,7 +305,7 @@ function wear(g, v) { save[g.x ? 'x' : 's'] = v ? g.x || g.s : 0; keep(); relook
 function tryIt(g) { trial.x = g.x || 0; trial.s = g.s || 0; picking = false; $h('pick', true); playSolo(-1); }
 async function buyNow(g) {
   if (buying) return; buying = true; A.play('click'); pickUI(); const r = await buy(g); buying = false; if (r === 'ok') { wear(g, true); A.play('unlock'); fx.confetti(HERO.x, HERO.y + 2.2, HERO.z); toast(`${g.n} ${g.s ? 'are' : 'is'} yours! 🎉`, 3200); return; }
-  toast(r === 'no' ? 'Nothing was bought' : r === 'wait' ? 'The Microsoft Store is still working on it. It appears here when it is done' : 'The Microsoft Store did not answer. Try again later', r === 'no' ? 1800 : 4000); pickUI();
+  toast(r === 'no' ? 'Nothing was bought' : r === 'shut' ? 'The payment window closed before you could pay. Nothing was charged' : r === 'wait' ? 'The Microsoft Store is still working on it. It appears here when it is done' : 'The Microsoft Store did not answer. Try again later', r === 'no' ? 1800 : 4000); pickUI();
 }
 function shopUI() {
   const g = $('sGrid'); if (!g.children.length) GOODS.forEach((q, i) => { const b = el('button'); b.style.backgroundPosition = `${i / 7 * 100}% 0`; b.setAttribute('aria-label', q.n); b.append(el('small')); b.onclick = () => { view = q; if (owns(q.id)) wear(q, !isOn(q)); else relook(); }; g.append(b); });

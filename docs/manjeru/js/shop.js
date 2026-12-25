@@ -20,9 +20,9 @@ export async function openStore(changed) {
   try { for (const d of await svc.getDetails(GOODS.map(g => g.id))) if (d && d.itemId && d.price) price[d.itemId] = money(d.price); } catch (e) { console.warn('store prices', e); }
   try { await refresh(); } catch (e) { console.warn('store purchases', e); } changed && changed(); return true;
 }
-// 'ok' it is yours, 'no' you closed the window, 'wait' the store is still working on it, 'bad' something went wrong
+// 'ok' it is yours, 'no' you closed the window, 'shut' it closed at once by itself, 'wait' the store is still working on it, 'bad' something went wrong
 export async function buy(g) {
-  if (!canBuy(g)) return 'bad'; let r;
-  try { r = await new PaymentRequest([{supportedMethods: BILL, data: {sku: g.id}}], {total: {label: g.n, amount: {currency: 'INR', value: String(g.p)}}}).show(); } catch (e) { return e && e.name === 'AbortError' ? 'no' : 'bad'; }
+  if (!canBuy(g)) return 'bad'; const t = performance.now(); let r;
+  try { r = await new PaymentRequest([{supportedMethods: BILL, data: {sku: g.id}}], {total: {label: g.n, amount: {currency: 'INR', value: String(g.p)}}}).show(); } catch (e) { return !e || e.name !== 'AbortError' ? 'bad' : performance.now() - t < 1500 ? 'shut' : 'no'; }
   try { await r.complete('success'); } catch {} for (let i = 0; i < 5; i++) { try { if ((await refresh()).includes(g.id)) return 'ok'; } catch {} await nap(700); } return 'wait';
 }
