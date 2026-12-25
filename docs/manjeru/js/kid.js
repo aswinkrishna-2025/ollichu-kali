@@ -1,6 +1,8 @@
 // The players: eight characters, one skinned mesh each, built from coloured shapes. Big heads, big hats, easy to tell apart from far away.
 import * as THREE from '../vendor/three.module.min.js';
 import {Build, lit, litSide, paperStar, srand, rr} from './geo.js';
+import {SUITS} from './suits.js';
+import {styleOf} from './goods.js';
 
 const PI = Math.PI, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
 export const TOPS = [0xe2362f, 0x2f7bea, 0x2fa45a, 0xf7b81f, 0x8b46d6, 0xf4752a, 0xf06aa8, 0x17a5a2, 0x9ccc2e, 0x3a3550];
@@ -11,12 +13,12 @@ const HAIR = 0x1f1822, GREY = 0xd9dbe6, WHITE = 0xffffff, BOOT = 0x4a2f3c, CLOTH
 
 // who you can play as. st: speed, power, toughness out of 5. The numbers that matter in the fight are in sim.js
 export const CHARS = [
-  {n: 'UNNI', t: 'All-rounder', d: 'Carries 8 snowballs instead of 6', sk: 0xdb9a66, st: [3, 3, 3], c: 0, h: 0},
-  {n: 'AMMU', t: 'Quick feet', d: 'Runs and slides faster than anyone', sk: 0xf2be94, st: [5, 3, 2], c: 6, h: 2},
-  {n: 'KUTTAPPAN', t: 'Tough one', d: 'Starts with 125 health, a little slower', sk: 0xc98652, st: [2, 3, 5], c: 2, h: 1},
-  {n: 'AMMACHI', t: 'Deadly aim', d: 'Her headshots hurt much more', sk: 0xdb9a66, st: [2, 5, 3], c: 4, h: -1},
-  {n: 'CAPTAIN JOY', t: 'Strong arm', d: 'Snowballs fly faster and hit harder', sk: 0x8c5535, st: [3, 5, 2], c: 1, h: -1},
-  {n: 'CHAYA RAJAN', t: 'Hot tea', d: 'Health comes back twice as fast', sk: 0xb97747, st: [3, 3, 4], c: 7, h: -1},
+  {n: 'LEO', t: 'All-rounder', d: 'Carries 8 snowballs instead of 6', sk: 0xdb9a66, st: [3, 3, 3], c: 0, h: 0},
+  {n: 'MIA', t: 'Quick feet', d: 'Runs and slides faster than anyone', sk: 0xf2be94, st: [5, 3, 2], c: 6, h: 2},
+  {n: 'MAX', t: 'Tough one', d: 'Starts with 125 health, a little slower', sk: 0xc98652, st: [2, 3, 5], c: 2, h: 1},
+  {n: 'GRANNY ROSE', t: 'Deadly aim', d: 'Her headshots hurt much more', sk: 0xdb9a66, st: [2, 5, 3], c: 4, h: -1},
+  {n: 'CAPTAIN JACK', t: 'Strong arm', d: 'Snowballs fly faster and hit harder', sk: 0x8c5535, st: [3, 5, 2], c: 1, h: -1},
+  {n: 'SAM', t: 'Hot tea', d: 'Health comes back twice as fast', sk: 0xb97747, st: [3, 3, 4], c: 7, h: -1},
   {n: 'FROSTY', t: 'Snow master', d: 'Builds 4 snow walls instead of 2', sk: SNOW, st: [3, 3, 3], c: 5, h: 6},
   {n: 'SANTA', t: 'Lucky bag', d: 'Every can works better and lasts longer', sk: 0xf2be94, st: [2, 4, 4], c: 0, h: 0},
 ];
@@ -45,8 +47,9 @@ function skin(parts) {
 }
 const hatOf = L => L.h >= 0 && L.h < HATS ? L.h : CHARS[L.k % 8].h;
 function kidGeo(L) {
-  const key = 'k' + [L.k, L.c, L.h]; if (geos.has(key)) return geos.get(key);
-  const k = L.k % 8, T = TOPS[L.c % 10], R = TRIM[L.c % 10], sk = CHARS[k].sk, h = hatOf(L), B = new Build(0), H = new Build(0), A = [new Build(0), new Build(0)], G = [new Build(0), new Build(0)], E = new Build(0), bw = [1, .95, 1.24, 1.04, 1.02, 1.05, 1.2, 1.26][k];
+  const suit = SUITS[L.x | 0], key = 'k' + [L.k, L.c, suit ? 'x' + L.x : L.h]; if (geos.has(key)) return geos.get(key);
+  const k = L.k % 8, T = TOPS[L.c % 10], R = TRIM[L.c % 10], sk = CHARS[k].sk, h = hatOf(L), B = new Build(0), H = new Build(0), A = [new Build(0), new Build(0)], G = [new Build(0), new Build(0)], E = new Build(0), bw = [1, .95, 1.24, 1.04, 1.02, 1.05, 1.2, 1.26][k], done = () => { const g = skin([[B, 0], [H, 1], [A[0], 2], [A[1], 3], [G[0], 4], [G[1], 5], [E, 6]]); geos.set(key, g); return g; };
+  if (suit) { suit({B, H, A, G, E, T, R, sk, k, face: o => { face(H, E, sk, {brow: k === 3 || k === 7 ? WHITE : HAIR, carrot: k === 6, beard: k === 7, ...o}); if (k === 6) H.cyl(0xff8a2a, 0, 1.135, .46 + (o.dz || 0), .05, .3, .004, 7, 0, PI / 2, 0, 0); if (k === 7) { H.sph(WHITE, 0, .98, .2, .24, .2, .16, 12, 0); for (const s of [-1, 1]) H.sph(WHITE, s * .09, 1.06, .33, .1, .05, .05, 8, 0); } }}); return done(); }
   // body
   const shirt = k === 3 ? CLOTH : k === 5 ? 0xf2f0ea : k === 6 ? SNOW : T; B.sph(shirt, 0, .7, k === 7 || k === 2 ? .02 : 0, .275 * bw, .3, .225 * bw, 14, 0);
   if (k === 0 || k === 1) { B.tor(R, 0, .64, 0, .262 * bw, .036, PI / 2, 16); B.tor(R, 0, .92, .01, .19, .075, PI / 2 + .1, 14); B.rod(R, [-.1, .9, .2], [-.16, .62, .27], .06, .05, 6, 0); B.box(R, -.165, .58, .275, .1, .08, .04, 0, -.1, 0, 0); }
@@ -76,7 +79,7 @@ function kidGeo(L) {
     if (k === 7) { H.sph(WHITE, 0, .99, .17, .27, .24, .16, 12, 0); H.sph(WHITE, 0, .86, .2, .17, .18, .11, 10, 0); for (const s of [-1, 1]) { H.sph(WHITE, s * .09, 1.075, .32, .1, .05, .05, 8, 0); H.sph(WHITE, s * .29, 1.08, .06, .1, .18, .12, 8, 0); } H.sph(0xff9f80, 0, 1.135, .35, .055, .05, .05, 7, 0); }
     if (k === 0 && (nohat || h === 4 || h === 2)) for (let i = 0; i < 4; i++) H.sph(HAIR, -.12 + i * .08, 1.5, .1, .07, .07, .09, 6, 0); }
   face(H, E, sk, {brow: k === 3 || k === 7 ? WHITE : HAIR, thick: k === 5 || k === 7 || k === 2, bold: k === 4, beard: k === 7, carrot: k === 6}); if (!nohat) hat(H, h, T, R); if (k === 1) for (const s of [-1, 1]) for (const q of [0, 1]) E.box(0x1b1322, s * (.165 + q * .018), 1.245 - q * .03, .292, .035, .012, .012, 0, 0, s * .5, 0);
-  const g = skin([[B, 0], [H, 1], [A[0], 2], [A[1], 3], [G[0], 4], [G[1], 5], [E, 6]]); geos.set(key, g); return g;
+  return done();
 }
 function snowGeo(lv) { // snow stuck on a player who took hits
   const key = 's' + lv; if (geos.has(key)) return geos.get(key); const B = new Build(0), H = new Build(0), A = [new Build(0), new Build(0)]; srand(5 + lv);
@@ -99,7 +102,7 @@ let extra = null;
 function extras() {
   if (extra) return extra; const ball = new Build(0); ball.ico(0xffffff, 0, 0, 0, 1, 1, 1, 0, 1, 0); const can = new Build(0); can.cyl(0xe2362f, 0, 0, 0, .07, .2, .07, 10, 0, 0, 0, 0); can.cyl(0xd8dce8, 0, .11, 0, .065, .03, .055, 10, 0, 0, 0, 0); can.cyl(0xffffff, 0, 0, 0, .072, .05, .072, 10, 0, 0, 0, 0);
   const bubM = new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {uT: {value: 0}, uH: {value: 0}}, vertexShader: 'varying vec3 vN,vP;void main(){vN=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 vN,vP;uniform float uT,uH;void main(){float f=1.-abs(dot(normalize(vN),normalize(vP)));float a=pow(f,2.4)*.95+.09+uH*.4;vec3 c=mix(vec3(.45,.85,1.),vec3(.95,.8,1.),.5+.5*sin(vN.y*7.+uT*3.));gl_FragColor=vec4(c,a);}'});
-  return extra = {ball: ball.geometry(), can: can.geometry(), ring: new THREE.RingGeometry(.5, .62, 36), bub: new THREE.SphereGeometry(1, 22, 16), bubM, ballM: new THREE.MeshLambertMaterial({color: 0xffffff, emissive: 0x8fa6e8, emissiveIntensity: .35})};
+  return extra = {ball: ball.geometry(), can: can.geometry(), ring: new THREE.RingGeometry(.5, .62, 36), bub: new THREE.SphereGeometry(1, 22, 16), bubM, ballM: [[0xffffff, 0x8fa6e8], [0xffc83a, 0xc87800], [0xff8ad8, 0x8a4aff], [0xff8a2a, 0xff3a00], [0xc8f0ff, 0x3a9aff]].map(([color, emissive], i) => new THREE.MeshLambertMaterial({color, emissive, emissiveIntensity: i ? .6 : .35}))};
 }
 
 export class Kid {
@@ -111,13 +114,13 @@ export class Kid {
     this.m = mk(kidGeo(look)); this.m.add(this.root); this.g.add(this.m); this.m.updateMatrixWorld(true); this.sk.calculateInverses(); this.m.bind(this.sk, this.m.matrixWorld);
     this.s1 = mk(snowGeo(1)); this.s2 = mk(snowGeo(2)); for (const s of [this.s1, this.s2]) { s.bind(this.sk, this.m.matrixWorld); s.visible = false; s.castShadow = false; this.g.add(s); }
     this.sm = new THREE.Mesh(manGeo(look), lit); this.sm.castShadow = true; this.sm.visible = false; this.g.add(this.sm);
-    this.hand = new THREE.Mesh(X.ball, X.ballM); this.hand.position.set(.15, -.42, .06); this.hand.scale.setScalar(.12); b.ar.add(this.hand); this.can = new THREE.Mesh(X.can, lit); this.can.position.set(-.13, -.42, .1); this.can.visible = false; b.al.add(this.can);
+    this.hand = new THREE.Mesh(X.ball, X.ballM[styleOf(look)]); this.hand.position.set(.15, -.42, .06); this.hand.scale.setScalar(.12); b.ar.add(this.hand); this.can = new THREE.Mesh(X.can, lit); this.can.position.set(-.13, -.42, .1); this.can.visible = false; b.al.add(this.can);
     this.bub = new THREE.Mesh(X.bub, X.bubM); this.bub.position.y = .85; this.bub.scale.set(.85, 1.02, .85); this.bub.visible = false; this.bub.renderOrder = 6; this.g.add(this.bub);
-    this.tri = new THREE.Group(); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(X.ball, X.ballM); m.scale.setScalar(.11); m.position.set(Math.cos(i * 2.094) * .62, 1.1, Math.sin(i * 2.094) * .62); this.tri.add(m); } this.tri.visible = false; this.g.add(this.tri);
+    this.tri = new THREE.Group(); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(X.ball, X.ballM[0]); m.scale.setScalar(.11); m.position.set(Math.cos(i * 2.094) * .62, 1.1, Math.sin(i * 2.094) * .62); this.tri.add(m); } this.tri.visible = false; this.g.add(this.tri);
     if (o.ring) { this.ringM = new THREE.MeshBasicMaterial({color: o.ring, transparent: true, opacity: .8, depthWrite: false}); this.ring = new THREE.Mesh(X.ring, this.ringM); this.ring.rotation.x = -PI / 2; this.ring.position.y = .035; this.ring.renderOrder = 1; this.g.add(this.ring); }
     this.look = {...look}; this.ph = Math.random() * 6; this.t = Math.random() * 9; this.thr = 9; this.hurt = 9; this.hx = this.hz = 0; this.blink = 2; this.sp = 0; this.pop = 0; this.wig = 0; this.dance = Math.random() * 4 | 0; this.chg = 0; this.man = 0; this.cr = 0; this.air = 0; this.sld = 0; this.hip = 0; this.drink = 9; this.push = 9; this.ap = 0; this.land = 9; this.foot = 0; this.y0 = 0;
   }
-  setLook(l) { const a = this.look; if (a.k === l.k && a.c === l.c && a.h === l.h) return; this.look = {...l}; this.m.geometry = kidGeo(l); this.man = -1; }
+  setLook(l) { const a = this.look; if (a.k === l.k && a.c === l.c && a.h === l.h && (a.x | 0) === (l.x | 0) && (a.s | 0) === (l.s | 0)) return; this.look = {...l}; this.m.geometry = kidGeo(l); this.hand.material = extras().ballM[styleOf(l)]; this.man = -1; }
   throwAnim() { this.thr = 0; }
   drinkAnim() { this.drink = 0; }
   pushAnim() { this.push = 0; }

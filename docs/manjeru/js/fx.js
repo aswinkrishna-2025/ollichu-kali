@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import {Build, lit, litSide, softTex, srand, rr} from './geo.js';
 import {FIRE, PALMS, PALM_H, DUMP_R, floorAt, cur} from './map.js';
+import {STYLE} from './goods.js';
 
 const PI = Math.PI, R = Math.random, rnd = (a, b) => a + R() * (b - a);
 export const CANC = [0xff4a40, 0xffc22e, 0x3d8bff, 0xa35cf5, 0xff8226];
@@ -43,17 +44,22 @@ export function createFx(w) {
   const shG = new THREE.PlaneGeometry(2, 2); shG.rotateX(-PI / 2); const sh = new THREE.InstancedMesh(shG, new THREE.MeshBasicMaterial({map: softTex, color: 0x20255c, transparent: true, opacity: .62, depthWrite: false}), MB); sh.count = 0; sh.frustumCulled = false; sh.renderOrder = 2; scene.add(sh);
   const tg = new THREE.InstancedBufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); const ta = new THREE.InstancedBufferAttribute(new Float32Array(MB * 3), 3), tb = new THREE.InstancedBufferAttribute(new Float32Array(MB * 3), 3), tc = new THREE.InstancedBufferAttribute(new Float32Array(MB * 4), 4); for (const [n, a] of [['pa', ta], ['pb', tb], ['c', tc]]) { a.setUsage(THREE.DynamicDrawUsage); tg.setAttribute(n, a); }
   const tm = new THREE.Mesh(tg, new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec3 pa,pb;attribute vec4 c;varying vec3 vC;varying vec2 vP;void main(){vec4 A=viewMatrix*vec4(pa,1.),B=viewMatrix*vec4(pb,1.);vec3 d=A.xyz-B.xyz;float l=length(d);d=l>.001?d/l:vec3(0.,1.,0.);vec3 s=normalize(cross(d,normalize(A.xyz)));vec3 p=mix(B.xyz,A.xyz,position.y)+s*position.x*c.w*mix(.12,1.,position.y);vC=c.rgb;vP=position.xy;gl_Position=projectionMatrix*vec4(p,1.);}', fragmentShader: 'varying vec3 vC;varying vec2 vP;void main(){float a=pow(vP.y,1.6)*smoothstep(1.,.35,abs(vP.x));gl_FragColor=vec4(vC,a*.8);\n#include <colorspace_fragment>\n}'})); tm.frustumCulled = false; tm.renderOrder = 3; scene.add(tm);
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), kc = new THREE.Color();
+  // special snowballs: sparks behind them, and a burst of colour where they hit
+  const SB = [0xffffff, 0xffc42e, 0xffffff, 0xff7a2a, 0xa8e4ff], kb = new THREE.Color(); for (let i = 0; i < MB; i++) im.setColorAt(i, kb.set(0xffffff));
+  const sk = b => { const c = STYLE[b.sty]; return b.sty === 2 ? c[(T * 9 + b.age * 14 | 0) % 6] : c[R() * c.length | 0]; };
+  F.trail = (b, dt) => { b.em = (b.em || 0) + dt * (lo ? 24 : 46) * (b.type ? 1.6 : 1); spark.fl = 0; while (b.em > 1) { b.em--; const u = R() * dt, up = b.sty === 3 ? 1.3 : .2; spark.add(b.x - b.vx * u + rnd(-.05, .05), b.y - b.vy * u + rnd(-.05, .05), b.z - b.vz * u + rnd(-.05, .05), rnd(-.5, .5), rnd(-.3, .6) + up, rnd(-.5, .5), rnd(.12, .27) * (b.type ? 1.7 : 1), rnd(.35, .75), sk(b), b.sty === 3 ? -.6 : .8, 1.6); } };
+  F.styled = b => F.sparks(b.x, b.y, b.z, b.type ? 26 : 13, STYLE[b.sty], 3.6, .3, .6);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), kc = new THREE.Color(), col0 = new THREE.Color(0xffffff);
   // L: [{x,y,z,r,type,age,vx,vy,vz,col}]
   F.balls = L => {
-    const n = Math.min(MB, L.length); for (let i = 0; i < n; i++) { const b = L[i], sp = b.age * (b.type ? 6 : 14); e.set(sp, 0, sp * .6); M.compose(v1.set(b.x, b.y, b.z), q.setFromEuler(e), v2.setScalar(b.r * (b.type ? 1.05 : 1.12))); im.setMatrixAt(i, M); const fl = floorAt(b.x, b.z, b.y, 0), h = b.y - fl, s = b.r * (1.8 - Math.min(.9, h * .14)); M.compose(v1.set(b.x, fl + .045, b.z), q.identity(), v2.set(s, 1, s)); sh.setMatrixAt(i, M); const a = Math.min(b.type ? .12 : .075, b.age); ta.setXYZ(i, b.x, b.y, b.z); tb.setXYZ(i, b.x - b.vx * a, b.y - b.vy * a, b.z - b.vz * a); kc.set(b.col || 0xffffff); tc.setXYZW(i, kc.r, kc.g, kc.b, b.r); }
-    im.count = sh.count = n; tg.instanceCount = n; tm.visible = n > 0; im.instanceMatrix.needsUpdate = sh.instanceMatrix.needsUpdate = true; ta.needsUpdate = tb.needsUpdate = tc.needsUpdate = true;
+    const n = Math.min(MB, L.length); for (let i = 0; i < n; i++) { const b = L[i], sp = b.age * (b.type ? 6 : 14); e.set(sp, 0, sp * .6); M.compose(v1.set(b.x, b.y, b.z), q.setFromEuler(e), v2.setScalar(b.r * (b.type ? 1.05 : 1.12))); im.setMatrixAt(i, M); const fl = floorAt(b.x, b.z, b.y, 0), h = b.y - fl, s = b.r * (1.8 - Math.min(.9, h * .14)); M.compose(v1.set(b.x, fl + .045, b.z), q.identity(), v2.set(s, 1, s)); sh.setMatrixAt(i, M); const a = Math.min(b.type ? .12 : b.sty ? .15 : .075, b.age); ta.setXYZ(i, b.x, b.y, b.z); tb.setXYZ(i, b.x - b.vx * a, b.y - b.vy * a, b.z - b.vz * a); if (b.sty === 2) { kc.setHSL((T * 1.3 + b.age * 2.2) % 1, 1, .6); kb.copy(kc).lerp(col0, .35); } else { kc.set(b.sty ? STYLE[b.sty][0] : b.col || 0xffffff); kb.set(SB[b.sty | 0]); } im.setColorAt(i, kb); tc.setXYZW(i, kc.r, kc.g, kc.b, b.r * (b.sty ? 1.35 : 1)); }
+    im.count = sh.count = n; tg.instanceCount = n; tm.visible = n > 0; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = sh.instanceMatrix.needsUpdate = true; ta.needsUpdate = tb.needsUpdate = tc.needsUpdate = true;
   };
 
   // ---------------- where a giant ball will land ----------------
   const land = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48), new THREE.MeshBasicMaterial({color: 0xffc23a, transparent: true, opacity: .85, depthTest: false, side: THREE.DoubleSide})); land.rotation.x = -PI / 2; land.visible = false; land.renderOrder = 19; scene.add(land); F.mark = (p, r = 1) => { land.visible = !!p; if (p) { land.position.set(p.x, p.y + .08, p.z); land.scale.setScalar(r * (1 + Math.sin(T * 8) * .05)); } };
   // "hit this tree": rings under loaded trees with somebody beneath
-  const pr = []; for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(DUMP_R - .16, DUMP_R, 48, 1), new THREE.MeshBasicMaterial({color: 0xff7a2a, transparent: true, opacity: 0, depthWrite: false})); m.rotation.x = -PI / 2; m.visible = false; scene.add(m); pr.push({m, a: 0, on: false}); }
+  const pr = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(DUMP_R - .16, DUMP_R, 48, 1), new THREE.MeshBasicMaterial({color: 0xff7a2a, transparent: true, opacity: 0, depthWrite: false})); m.rotation.x = -PI / 2; m.visible = false; scene.add(m); pr.push({m, a: 0, on: false}); }
   F.palmRing = (i, v) => { if (pr[i]) pr[i].on = v; }; F.newMap = () => { pr.forEach((p, i) => { const q = PALMS[i]; p.a = 0; p.on = false; p.m.visible = false; if (q) p.m.position.set(q.x, q.y + .06, q.z); }); F.clear(); };
 
   // ---------------- eyes looking out of a hiding place ----------------

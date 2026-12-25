@@ -1,8 +1,6 @@
-// All sound is made here with oscillators and noise, nothing is downloaded. The tunes are old carols that belong to everybody:
-// Deck the Halls (Welsh, 16th century), Jingle Bells (Pierpont, 1857), Joy to the World (Mason, 1839), We Wish You a Merry Christmas (English, traditional)
-// and Carol of the Bells (Leontovych, 1916) when the storm closes in. A small band plays them: bells, plucked lead, bass, strings, chenda and ilathalam.
+// The sound effects are made here with oscillators and noise. The music is free music from other people, see music/CREDITS.txt.
 const R = Math.random, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-let ac = null, out, sfx, rev, mus, musR, amb, noise, muted = false, vol = {s: 1, m: 1}; const MUS = .46, now = () => ac.currentTime;
+let ac = null, out, sfx, rev, mus, amb, noise, muted = false, vol = {s: 1, m: 1}; const MUS = .55, now = () => ac.currentTime;
 let windG, windF, fireG, windV = 0, fireV = 0;
 
 export const A = {
@@ -13,14 +11,14 @@ export const A = {
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
       // the space around you: a short echo like a snowy yard with houses
       const len = ac.sampleRate * 1.7 | 0, ir = ac.createBuffer(2, len, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { const t = i / len, k = .55 - t * .42; lp += ((R() * 2 - 1) - lp) * k; q[i] = lp * Math.pow(1 - t, 3.2) * (i < 900 ? i / 900 : 1); } } const cv = ac.createConvolver(); cv.buffer = ir; const cg = ac.createGain(); cg.gain.value = .9; cv.connect(cg); cg.connect(out);
-      sfx = ac.createGain(); sfx.gain.value = .95 * vol.s; sfx.connect(out); rev = ac.createGain(); rev.gain.value = vol.s; rev.connect(cv); mus = ac.createGain(); mus.gain.value = MUS * vol.m; mus.connect(out); musR = ac.createGain(); musR.gain.value = .22; mus.connect(musR); musR.connect(cv); amb = ac.createGain(); amb.gain.value = vol.s; amb.connect(out);
+      sfx = ac.createGain(); sfx.gain.value = .95 * vol.s; sfx.connect(out); rev = ac.createGain(); rev.gain.value = vol.s; rev.connect(cv); mus = ac.createGain(); mus.gain.value = MUS * vol.m; mus.connect(out); amb = ac.createGain(); amb.gain.value = vol.s; amb.connect(out);
       const loop = (f, q, type) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(amb); s.start(0, R()); return [g, fl]; }; [windG, windF] = loop(420, 1.1, 'bandpass'); [fireG] = loop(900, .6, 'bandpass');
       setInterval(() => { if (!A.ready) return; const t = now(), k = .55 + .45 * Math.sin(t * .37) * Math.sin(t * .83 + 1); windG.gain.setTargetAtTime(windV * k, t, .5); windF.frequency.setTargetAtTime(300 + 420 * k * (1 + windV * 2), t, .6); fireG.gain.setTargetAtTime(fireV * .12, t, .2); if (fireV > .05) for (let i = 0; i < 2; i++) if (R() < .6) hiss(2400 + R() * 2600, 1500, 3, .02 + R() * .03, .35 * fireV * R(), 'bandpass', t + R() * .2, amb, .001); }, 220);
     }
-    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (ac.state !== 'running') ac.resume().catch(() => {}); if (!want) sync();
   },
-  mute(v) { muted = v; if (ac) A.m.gain.setTargetAtTime(v ? 0 : .9, now(), .03); },
-  volume(s, m) { vol = {s, m}; if (ac) { sfx.gain.value = .95 * s; rev.gain.value = s; amb.gain.value = s; mus.gain.cancelScheduledValues(now()); mus.gain.setTargetAtTime(MUS * m, now(), .05); } },
+  mute(v) { muted = v; if (ac) { A.m.gain.setTargetAtTime(v ? 0 : .9, now(), .03); sync(); } },
+  volume(s, m) { vol = {s, m}; if (ac) { sfx.gain.value = .95 * s; rev.gain.value = s; amb.gain.value = s; mus.gain.cancelScheduledValues(now()); mus.gain.setTargetAtTime(MUS * m, now(), .05); sync(); } },
   suspend(v) { if (ac) { if (v) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); } },
   duck(k = .35, s = .5) { if (ac) { const g = mus.gain, t = now(); g.cancelScheduledValues(t); g.setTargetAtTime(MUS * vol.m * k, t, .03); g.setTargetAtTime(MUS * vol.m, t + s, .3); } },
   wind(v) { windV = v; }, fire(v) { fireV = v; },
@@ -77,42 +75,17 @@ A.play = (k, v = 1, pan = 0, far = 0, a) => {
 };
 
 // ---------------- music ----------------
-const N = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11}, hz = s => { const m = /^([A-G])([b#]?)(\d)$/.exec(s); return 440 * 2 ** ((N[m[1]] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0) + (m[3] - 4) * 12 - 9) / 12); };
-const parse = s => { const o = []; let p = 0; for (const w of s.trim().split(/\s+/)) { const [n, l] = w.split(':'); if (n !== '-') o.push([p, hz(n), +l]); p += +l; } return {n: o, len: Math.round(p)}; }; // lengths in eighth notes
-const deckA = 'C5:3 Bb4:1 A4:2 G4:2 F4:2 G4:2 A4:2 F4:2 G4:1 A4:1 Bb4:1 G4:1 A4:3 G4:1 F4:2 E4:2 F4:4 ', deckB = 'G4:3 A4:1 Bb4:2 G4:2 A4:3 Bb4:1 C5:2 G4:2 A4:1 B4:1 C5:2 D5:1 E5:1 F5:2 E5:2 D5:2 C5:4 ', deckC = 'C5:3 Bb4:1 A4:2 G4:2 F4:2 G4:2 A4:2 F4:2 D5:1 D5:1 D5:1 D5:1 C5:3 Bb4:1 A4:2 G4:2 F4:4 ';
-const jb1 = 'A4:2 A4:2 A4:4 A4:2 A4:2 A4:4 A4:2 C5:2 F4:3 G4:1 A4:8 Bb4:2 Bb4:2 Bb4:3 Bb4:1 Bb4:2 A4:2 A4:2 A4:1 A4:1 ';
-const joy = 'C5:2 B4:1.5 A4:.5 G4:3 F4:1 E4:2 D4:2 C4:3 G4:1 A4:3 A4:1 B4:3 B4:1 C5:3 C5:1 C5:1 B4:1 A4:1 G4:1 G4:1.5 F4:.5 E4:1 C5:1 C5:1 B4:1 A4:1 G4:1 G4:1.5 F4:.5 E4:1 E4:1 E4:1 E4:1 E4:1 E4:.5 F4:.5 G4:3 F4:.5 E4:.5 D4:1 D4:1 D4:1 D4:.5 E4:.5 F4:3 E4:.5 D4:.5 C4:1 C5:2 A4:1 G4:1.5 F4:.5 E4:1 F4:1 E4:2 D4:2 C4:4 -:4 ';
-const wish = 'F4:2 F4:1 G4:1 F4:1 E4:1 D4:2 D4:2 D4:2 G4:2 G4:1 A4:1 G4:1 F4:1 E4:2 C4:2 C4:2 A4:2 A4:1 Bb4:1 A4:1 G4:1 F4:2 D4:2 C4:1 C4:1 D4:2 G4:2 E4:2 F4:4 C4:2 ', wish2 = 'F4:2 F4:2 F4:2 E4:4 E4:2 F4:2 E4:2 D4:2 C4:4 G4:2 A4:2 G4:2 F4:2 C5:2 C4:2 C4:1 C4:1 D4:2 G4:2 E4:2 F4:4 C4:2 ';
-const m4 = (a, b, c, d) => `${a}:2 ${b}:1 ${a}:1 ${c}:2 `.repeat(d || 4), bells = m4('Bb4', 'A4', 'G4') + m4('Bb4', 'A4', 'G4') + m4('D5', 'C5', 'Bb4') + 'G5:2 F5:1 G5:1 D5:2 Eb5:2 D5:1 Eb5:1 C5:2 D5:2 C5:1 D5:1 Bb4:2 A4:2 G4:1 A4:1 F#4:2 ' + 'G4:1 A4:1 Bb4:1 C5:1 D5:1 Eb5:1 F5:2 Eb5:1 D5:1 C5:2 Bb4:1 C5:1 D5:1 Bb4:1 A4:1 G4:1 F#4:1 G4:1 A4:1 Bb4:1 A4:1 F#4:1 ';
-const SONGS = {
-  deck: {m: parse(deckA + deckA + deckB + deckC), b: 4, c: 'F F F F C F C F  F F F F C F C F  C C F F F G C C  F F F F Bb F C F'}, jingle: {m: parse(jb1 + 'A4:2 G4:2 G4:2 A4:2 G4:4 C5:4 ' + jb1 + 'C5:2 C5:2 Bb4:2 G4:2 F4:8 '), b: 4, c: 'F F F F F F F F Bb Bb F F G G C C  F F F F F F F F Bb Bb F F C C F F'},
-  joy: {m: parse(joy), b: 4, c: 'Cm Cm G Cm F G Cm Cm Cm Cm Cm Cm Cm G G Cm Cm G Cm Cm'}, wish: {m: parse(wish + wish + wish2 + wish), b: 6, c: 'F Bb G C A Dm Bb F F Bb G C A Dm Bb F F C G C F F C F F Bb G C A Dm Bb F'}, bells: {m: parse(bells), b: 6, c: 'Gm Gm Gm Gm Gm F Eb D Gm F Eb D Gm Eb Cm2 D Gm Bb Gm D'},
-};
-const CH = {F: ['F2', 'A3', 'C4', 'F4'], C: ['C2', 'G3', 'Bb3', 'E4'], Cm: ['C2', 'G3', 'C4', 'E4'], G: ['G2', 'G3', 'B3', 'D4'], Bb: ['Bb2', 'Bb3', 'D4', 'F4'], A: ['A2', 'A3', 'C#4', 'E4'], Dm: ['D2', 'A3', 'D4', 'F4'], Gm: ['G2', 'G3', 'Bb3', 'D4'], Eb: ['Eb2', 'G3', 'Bb3', 'Eb4'], D: ['D2', 'A3', 'C4', 'F#4'], Cm2: ['C2', 'G3', 'C4', 'Eb4']}; for (const k in CH) CH[k] = CH[k].map(hz); for (const k in SONGS) SONGS[k].c = SONGS[k].c.trim().split(/\s+/);
-// how each place sounds: song, beats per minute, who plays the tune, how hard the drums go
-const STY = {
-  title: {s: 'deck', bpm: 92, lead: 'bell', drum: 0, pad: 1}, room: {s: 'deck', bpm: 112, lead: 'pluck', drum: .4, pad: 0},
-  m0: {s: 'jingle', bpm: 136, lead: 'pluck', drum: 1, pad: 0}, m1: {s: 'joy', bpm: 118, lead: 'marimba', drum: .7, pad: 1}, m2: {s: 'deck', bpm: 142, lead: 'flute', drum: .8, pad: 0}, m3: {s: 'wish', bpm: 176, lead: 'organ', drum: .9, pad: 0},
-  storm: {s: 'bells', bpm: 190, lead: 'bell2', drum: 1.2, pad: 1}, end: {s: 'jingle', bpm: 126, lead: 'pluck', drum: 1, pad: 0},
-};
-let mode = '', stepN = 0, next = 0, timer = 0, quiet = 1;
-const LEAD = {
-  bell: (f, t, l) => bell(f * 2, t, .28, .4 + l * .16, mus), bell2: (f, t, l) => { bell(f * 2, t, .24, .22 + l * .1, mus); tone(f, f, .1 + l * .06, .14, 'sawtooth', t, lpm(1700), .004); tone(f / 2, f / 2, .1 + l * .06, .14, 'sawtooth', t, lpm(900), .004); },
-  pluck: (f, t, l) => { const d = .2 + l * .09; tone(f * 2, f * 2, d, .4, 'triangle', t, mus, .003); tone(f * 4, f * 4, d * .5, .13, 'sine', t, mus, .002); tone(f, f, d, .2, 'triangle', t, mus, .003); }, marimba: (f, t, l) => { tone(f * 2, f * 2, .22 + l * .05, .45, 'sine', t, mus, .002); tone(f * 7.9, f * 7.9, .05, .14, 'sine', t, mus, .001); tone(f, f, .3, .2, 'sine', t, mus, .002); },
-  flute: (f, t, l) => { const d = .1 + l * .13; tone(f * 2, f * 2, d, .27, 'triangle', t, mus, .03); tone(f * 4, f * 4, d, .05, 'sine', t, mus, .04); hiss(f * 4, f * 4, 9, d * .6, .1, 'bandpass', t, mus, .02); }, organ: (f, t, l) => { const d = .08 + l * .1; for (const [k, v] of [[1, .12], [2, .16], [2.01, .12], [4, .05]]) tone(f * k, f * k, d, v, 'square', t, lpm(2400), .012); },
-};
-let lpN = {}; const lpm = f => { if (!lpN[f]) { lpN[f] = ac.createBiquadFilter(); lpN[f].type = 'lowpass'; lpN[f].frequency.value = f; lpN[f].connect(mus); } return lpN[f]; };
-function sched() {
-  if (!ac || ac.state !== 'running' || !mode || muted || vol.m < .02) { if (ac) next = Math.max(next, now() + .05); return; } if (next < now() - .3) next = now() + .05;
-  while (next < now() + .18) {
-    const q = STY[mode], s = SONGS[q.s], e8 = 60 / q.bpm / 2, k = stepN, t = next, B = s.b, bar = k % (B === 4 ? 8 : 6), ch = CH[s.c[(k / B | 0) % s.c.length]], dr = q.drum;
-    for (const [p, f, l] of s.m.n) if (p >= k && p < k + 1) LEAD[q.lead](f, t + (p - k) * e8, l);
-    if (q.pad && k % B === 0) for (const f of ch.slice(1)) for (const d of [.997, 1.003]) tone(f * d, f * d, e8 * B * .95, .045, 'sawtooth', t, lpm(700), .25);
-    if (B === 4) { if (k % 2 === 0) tone(ch[0] * (bar === 6 ? 1.5 : 1), ch[0], dr ? .2 : .7, dr ? .6 : .3, 'triangle', t, mus, .005); if (k % 2 && dr) for (const f of ch.slice(1)) tone(f, f, .07, .1, 'square', t, lpm(2400), .003); }
-    else { if (bar === 0 || (mode === 'storm' && bar === 3)) tone(ch[0], ch[0], .3, .7, 'triangle', t, mus, .005); if (bar === 2 || bar === 4) for (const f of ch.slice(1)) tone(f, f, .08, .1, 'square', t, lpm(2400), .003); }
-    hiss(7800, 6600, 2.5, .045, (k % 2 ? .13 : .26) * (dr ? 1 : .55), 'bandpass', t, mus);
-    if (dr) { const pat = B === 4 ? [1, 0, .5, .5, 1, .4, .7, .5] : [1, 0, .5, .4, .7, .4], v = pat[bar] * dr; if (v) chenda(t, .46 * v, B === 4 && bar === 4 ? .86 : 1.08, mus); if (dr > .8 && bar % 2) chenda(t + e8 / 2, .18 * dr, 1.3, mus); if (bar === (B === 4 ? 4 : 3)) elathalam(t, .2 * dr, .16, mus); if (dr > 1 && bar % 3 === 0) tone(95, 44, .22, .8, 'sine', t, mus, .002); if (k % (B * 8) === B * 7) for (let i = 0; i < 6; i++) chenda(t + i * e8 * .66, .3 + i * .05, 1 + i * .07, mus); }
-    next += e8; stepN++; if (stepN >= s.m.len) stepN = 0;
-  }
+// Free tracks from OpenGameArt, all CC0 (public domain), see music/CREDITS.txt. Every file has a quarter of a second of the loop repeated on both ends, so it can go round without a gap.
+const PAD = .25, SONG = {menu: 34.9091, village: 92.0798, backwater: 108, hills: 113.6842, fair: 70.2477, final: 123.4286, winners: 56.738}, STY = {title: 'menu', room: 'menu', m0: 'village', m1: 'backwater', m2: 'hills', m3: 'fair', storm: 'final', end: 'winners'};
+let mode = '', want = '', cur = null; const files = new Map(), bufs = new Map(); // files: as downloaded (small), bufs: ready to play (large, so only the last two are kept)
+const file = n => { if (!files.has(n)) { const p = fetch(new URL(`../music/${n}.aac`, import.meta.url)).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }); p.catch(() => files.delete(n)); files.set(n, p); } return files.get(n); };
+const song = async n => { if (!bufs.has(n)) { const p = file(n).then(b => ac.decodeAudioData(b.slice(0))); p.catch(() => bufs.delete(n)); bufs.set(n, p); } const p = bufs.get(n); bufs.delete(n); bufs.set(n, p); while (bufs.size > 2) bufs.delete(bufs.keys().next().value); return p; };
+function stop(f = .6) { if (!cur) return; const c = cur, t = now(); cur = null; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, f / 3); c.s.stop(t + f * 1.6); c.s.onended = () => { c.s.disconnect(); c.g.disconnect(); }; }
+async function sync() {
+  if (!ac) return; const n = muted || vol.m < .02 ? '' : STY[mode] || ''; want = n; if (!n) return stop(.3); if (cur && cur.n === n) return;
+  let b; try { b = await song(n); } catch { if (want === n) { stop(); setTimeout(() => { if (want === n && !cur) sync(); }, 9000); } return; } if (want !== n || (cur && cur.n === n)) return;
+  stop(n === 'menu' ? 1.2 : .5); const s = ac.createBufferSource(), g = ac.createGain(), t = now(); s.buffer = b; s.loop = true; s.loopStart = PAD; s.loopEnd = PAD + SONG[n]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + (n === 'menu' ? .8 : .12)); s.connect(g); g.connect(mus); s.start(t, PAD); cur = {n, s, g};
 }
-A.music = m => { if (m === mode) return; if (!mode || STY[m] === undefined || STY[m].s !== STY[mode].s) stepN = 0; mode = STY[m] ? m : ''; if (!timer) timer = setInterval(sched, 40); }; void quiet;
+A.music = m => { if (m === mode) return; mode = STY[m] ? m : ''; sync(); };
+A.fetchMusic = m => { if (STY[m] && !muted && vol.m >= .02) file(STY[m]).catch(() => {}); }; // download early, so it is there when it is needed
+A.playing = () => cur && cur.n;

@@ -1,13 +1,13 @@
 // Manjeru: the four maps. Where everything stands, what stops you, what you can climb and where you can hide. No drawing in this file.
-const PI = Math.PI, hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const PI = Math.PI, hyp = Math.hypot, clamp = (v, a, b) => v < a ? a : v > b ? b : v, r2 = v => Math.round(v * 100) / 100;
 export const STEP = .46, LOW = 1.05, TALL = 2.05; // STEP: how high you can walk up without jumping
 export const PALM_H = 6.1, DUMP_R = 2.7; // trees carry a load of snow. Hit one and it falls on whoever is underneath
-export const LANE = {r: 1.2, every: 19, warn: 2.6, run: 6.2}; // Tea Hills: the giant snowball that comes down the slope
+export const LANE = {r: 1.2, every: 21, warn: 2.6, run: 7.4}; // Tea Hills: the giant snowball that comes down the slope
 
 // Each thing: [kind, x, z, quarter turns, options]. Everything is drawn facing +z, a quarter turn makes it face +x, two make it face -z
 export const MAPS = [
   {id: 'village', name: 'Snow Village', tag: 'Hide in the haystacks', b: [-25, 25, -20, 20], hero: [1.6, 12, 0], seed: 11,
-    props: [['house', -12.5, -17.6], ['shop', 22, -5.6, 3, {s: 'TEA SHOP', m: 'ചായക്കട'}], ['bus', -20.4, 2.4], ['well', -7.2, -4.8], ['crib', 1.2, -18.5], ['cart', 13.2, 16.6], ['stage', 20.2, 10.8, 3], ['auto', 8.4, -3.6, 1], ['auto', -13.4, 9.6], ['fire', 0, 1], ['igloo', 4.4, 14.6],
+    props: [['house', -12.5, -17.6], ['shop', 22, -5.6, 3, {s: 'TEA SHOP'}], ['bus', -20.4, 2.4], ['well', -7.2, -4.8], ['crib', 1.2, -18.5], ['cart', 13.2, 16.6], ['stage', 20.2, 10.8, 3], ['auto', 8.4, -3.6, 1], ['auto', -13.4, 9.6], ['fire', 0, 1], ['igloo', 4.4, 14.6],
       ['low', -4.6, -1.6], ['low', 4.8, 1.2, 1], ['low', -6.4, 6.6], ['low', 2, 7.6], ['low', -15.4, 1.8, 1], ['low', 14.2, -1.4, 1], ['low', 13.6, -12.4], ['low', -15.6, -5.2], ['low', 15.2, 3.8], ['low', -9.6, 18.2, 1, {w: 2.4}],
       ['tall', -1.4, -6.6], ['tall', 9.8, 1.8, 1], ['tall', -10.2, -9.4], ['tall', 8.2, 11], ['tall', -8.8, 11.6, 1], ['tall', 18.6, -10.6, 1],
       ['crate', -20.2, 8.1, 0, {s: 1.15, n: 2}], ['crate', -18.9, 9], ['crate', 17.2, -.6], ['crate', 18.3, .4, 0, {s: 1}], ['crate', 5.8, -15.6], ['crate', -23.4, -15.4, 0, {s: 1.2}], ['crate', 0, 17.4], ['barrels', 16.4, -17.8], ['barrels', -23.6, 11.8],
@@ -15,10 +15,11 @@ export const MAPS = [
     trees: [[-4.8, -10.8], [10.6, -8], [-10.4, 1.6], [11, 6.4], [-3.2, 12], [8.6, 18], [-19.4, -9.6], [18.4, -15.2], [-17.4, 13.4]], tk: 'palm',
     men: [[-2.4, -14.4, .4, 0, 1], [7.4, -7.2, -.6, 3, 4], [-12.6, 5, 1.2, 1, 0], [12.6, .4, -1.4, 5, 6], [-1.4, 9.8, .1, 2, 3], [-22.8, 14, 1.1, 4, 7], [15.4, 13.6, -1.2, 0, 2], [-8, -12.4, .3, 8, 5], [16.6, -8.4, -1, 1, 8], [-18.2, -3, .9, 5, 1], [6.8, 5, -.5, 6, 0], [-12.6, 13.8, .8, 3, 6]],
     pads: [[-12.5, -15.3, .4], [22.6, -5.2, .4], [20.8, 10.8, 1], [-20.4, 2.4, 3.3], [4.4, 14.6], [1.2, -15.6], [-7.2, -7.4], [8.4, -6], [-16.6, 10.4], [16.8, -3], [-5.4, 18], [5.6, 8.9], [-22.8, -1.4], [13.6, -15], [-10.6, 5], [23, 6]],
-    spawn: [[-22.6, -12], [22.8, -13], [-15.6, 18.6], [21.6, 17], [-2, -17.2], [14.6, -17.8], [-2, 18.4], [-22.6, 8.2]]},
+    spawn: [[-22.6, -12], [22.8, -13], [-15.6, 18.6], [21.6, 17], [-2, -17.2], [14.6, -17.8], [-2, 18.4], [-22.6, 8.2]],
+    more: {props: [['hay', 19.6, 11.2], ['bush', -16.6, -5.6], ['tall', -6.4, 5.4], ['tall', 4.4, -10.4, 1], ['low', 14.6, -15], ['crate', 9.8, -18.6], ['low', -20.4, 16.2, 1], ['crate', 10.8, 18.8, 0, {s: 1.2}], ['barrels', -24.4, -11.4], ['low', -11, 5.4, 1]], men: [[25.2, 10.6, -1.2, 7, 5], [9.2, -14.2, .2, 4, 6]], pads: [[16.6, -7.6], [-21, -12.6], [-4.4, 8.4], [19.6, 15]]}},
 
   {id: 'backwater', name: 'Frozen Backwater', tag: 'Slide on the ice', b: [-26, 26, -19, 19], hero: [2.2, 3.7, 0], seed: 23, ice: [-26, 26, -12.6, 13.2],
-    props: [['hboat', -9.5, -5], ['hboat', 11, 5.5, 1], ['chundan', -5, 8.6], ['jetty', 5, -15, 0, {w: 12, d: 3.2}], ['stairs', -1, -15, 3, {w: 2.4}], ['stairs', 11, -15, 1, {w: 2.4}], ['stairs', 5, -13.4, 0, {w: 2.6}], ['stage', 21.4, -11.5, 3], ['shop', -19.5, -15.4, 0, {s: 'FRESH FISH', m: 'മീൻ കട', c: 1}], ['net', -24, 5.5, 1], ['fire', 2.2, -.6, 0, {drum: 1}], ['igloo', -21.6, -.6],
+    props: [['hboat', -9.5, -5], ['hboat', 11, 5.5, 1], ['chundan', -5, 8.6], ['jetty', 5, -15, 0, {w: 12, d: 3.2}], ['stairs', -1, -15, 3, {w: 2.4}], ['stairs', 11, -15, 1, {w: 2.4}], ['stairs', 5, -13.4, 0, {w: 2.6}], ['stage', 21.4, -11.5, 3], ['shop', -19.5, -15.4, 0, {s: 'FRESH FISH', c: 1}], ['net', -24, 5.5, 1], ['fire', 2.2, -.6, 0, {drum: 1}], ['igloo', -21.6, -.6],
       ['canoe', -17.2, 1.8, 1], ['canoe', 4.6, -8.6], ['canoe', 17.8, -2.4, 1], ['canoe', -19.2, 11.8], ['canoe', 4.4, 13.6], ['canoe', 20.6, 8.6, 1],
       ['low', -5.6, -.4], ['low', 6.8, -3.8, 1], ['low', -12.2, 3.6], ['low', 5.6, 4.4, 1], ['low', 15, -6.8], ['low', -21, -8.6, 1], ['low', -1.6, 4, 1], ['low', 19, 14], ['low', -10.6, -11.4],
       ['tall', .4, -6, 1], ['tall', -17.2, -10], ['tall', 6, 9.6, 1], ['tall', 16, 3.4, 1], ['tall', -8.6, 13], ['tall', 13.4, -10.8, 1],
@@ -27,9 +28,11 @@ export const MAPS = [
     trees: [[-12.4, -16.6], [-3.6, -12.4], [14, -15.4], [-20.4, 14.8], [-9.4, 16.6], [9, 16.4], [23, 15.4], [-3.8, 3.2], [23.6, -1.4]], tk: 'palm',
     men: [[-14, -1, .6, 3, 0], [2.6, -11.2, -.4, 0, 5], [8, 1.4, 1.4, 5, 2], [-7.6, 5.6, .2, 8, 7], [14.6, 14.2, -.8, 2, 1], [-22.4, 8.8, 1.2, 1, 3], [18, -6.4, -1.2, 6, 4], [-1, 12, .1, 4, 8], [-24, -5.2, 1, 0, 6], [19, 5.2, -1, 3, 1], [7.4, -11.4, .3, 1, 0]],
     pads: [[-9.5, -5, .5], [11, 5.5, .5], [7.6, -15, 1], [21.4, -11.5, 1], [-12, -5, 3.7], [-24, 5.5, .5], [-19.6, -16.2, .4], [2.4, -3.4], [-9, 11], [17, 9], [-21.6, -.6], [22.4, -5.6], [-14.6, 9.2], [2.4, 7], [19.6, .6], [-16, -12.4]],
-    spawn: [[-23.6, -16.4], [24, -17.2], [-23.6, 11.6], [23.4, 11.6], [-1.2, -10.8], [-15.6, 13.4], [9, 14], [17.4, -9.4]]},
+    spawn: [[-23.6, -16.4], [24, -17.2], [-23.6, 11.6], [23.4, 11.6], [-1.2, -10.8], [-15.6, 13.4], [9, 14], [17.4, -9.4]],
+    more: {props: [['pile', -19.6, -11.4], ['low', -11.6, -12.8], ['tall', -12.6, 3.2, 1], ['crate', -15.8, -1.8], ['crate', 14.2, -8.6, 0, {s: 1.2}], ['low', -1.4, -3.2, 1], ['low', 7, .2], ['barrels', -24, 13.8], ['pile', 5.4, 10.6]], men: [[-19.2, -16.2, .5, 4, 7], [20.4, 9.6, -1, 2, 3]], pads: [[-16.8, -14.6], [16.6, -11.6], [-8.6, 3.6], [11.4, -2.6]]}},
 
-  {id: 'hills', name: 'Tea Hills', tag: 'Watch out for the giant snowball', b: [-25, 25, -20, 20], hero: [-1.4, 7.6, 0], seed: 37, lane: {x: 4, z0: -19, z1: 19},
+  {id: 'hills', name: 'Tea Hills', tag: 'Watch out for the giant snowball', b: [-25, 25, -20, 20], hero: [-1.4, 7.6, 0], seed: 37, lane: {x: 4, z0: -19, z1: 19, e: -4.5}, // e: the edge of the terrace it jumps from
+   
     ter: [[-6, -12.25, 38, 15.5, .9], [19, -14.5, 12, 11, .9], [-14, -16, 22, 8, 1.8], [-20, 14, 10, 12, .9]],
     props: [['stairs', -17, -4.5, 0, {w: 2.6, y: 0}], ['stairs', -3.4, -4.5, 0, {w: 2.6, y: 0}], ['stairs', 10.4, -4.5, 0, {w: 2.4, y: 0}], ['stairs', 20, -9, 0, {w: 2.6, y: 0}], ['stairs', -20, -12, 0, {w: 2.4, y: .9}], ['stairs', -8, -12, 0, {w: 2.4, y: .9}], ['stairs', -15, 13.6, 1, {w: 2.6, y: 0}], ['stairs', -20, 8, 2, {w: 2.4, y: 0}],
       ['factory', 16.6, -17.2], ['tower', 20.4, 2.6, 2], ['jeep', -.8, -1.4, 1], ['lorry', 13.6, 9.6], ['stage', 21.4, 14.6, 3], ['fire', -3.4, 5.2], ['tent', -22.2, 17.2, 1], ['tent', 8.8, 16.8, 2],
@@ -42,7 +45,8 @@ export const MAPS = [
     trees: [[-24, -12.6], [-11.4, -11.4], [.2, -6.2], [12.2, -11.8], [-15.4, -1.6], [15.8, -2], [-7, 6.6], [16.6, 15.4], [-16.6, 18.2]], tk: 'oak',
     men: [[-6.4, -14.6, .3, 0, 2], [-24, -17.6, .8, 3, 5], [1.4, -18, -.2, 1, 0], [7.4, 8.8, 1, 5, 7], [-8.4, 5.8, .6, 2, 1], [-24.2, 12.7, 1.3, 4, 4], [-1.2, 10.8, .1, 8, 8], [15, 1.6, -1, 0, 3], [18.8, -7.6, -.5, 6, 6], [-13.4, 18.4, .5, 1, 1], [7.6, 3.4, -.8, 3, 0], [23.6, 6.2, -1.3, 2, 5]],
     pads: [[-14.4, -16, 1.9], [-20, -9.4, 1], [-7, -9.4, 1], [10, -15.8, 1], [20.4, 2.6, 3], [21.4, 14.6, 1], [-20.6, 12.7, 1], [-11, 1.5], [11.4, 1.7], [-5.4, 10.8], [2, 7], [19.6, -4.2], [-19, 5.6], [12, 14.6], [17.4, -12.9, 1], [-22.8, 1.6]],
-    spawn: [[-23, -15.8], [22.6, -8.2], [-22.4, 19], [18.6, 18.6], [-.6, -19], [-23.4, 6.6], [6.8, 14.4], [12.6, -5.6]]},
+    spawn: [[-23, -15.8], [22.6, -8.2], [-22.4, 19], [18.6, 18.6], [-.6, -19], [-23.4, 6.6], [6.8, 14.4], [12.6, -5.6]],
+    more: {props: [['tea', -13.6, -14.2, 0, {w: 4}], ['rock', 8.9, -12.4, 0, {s: .9}], ['low', -20.8, 5.6], ['tall', -8.6, 4.2, 1], ['crate', -4.4, 2.2], ['rock', 17.6, 7.6, 0, {s: 1}], ['low', 9.4, 16.2], ['low', 24.4, -.6], ['pile', 18.8, -4.8], ['hay', 22.4, 16.8]], men: [[19.8, -14.6, -.4, 7, 2], [-13.4, 15.6, .4, 0, 6]], pads: [[-10.4, -8.2, 1], [20.8, 11], [-12.8, 13.2], [8.7, -18.8, 1]]}},
 
   {id: 'fair', name: 'Christmas Fair', tag: 'Bounce on the drums', b: [-24, 24, -19, 19], hero: [1.2, 8.4, 0], seed: 53,
     props: [['carousel', -9, -3], ['xtree', 6.6, -7.4, 0, {big: 1}], ['stage', 17.4, -15.4], ['fire', 3.4, -.4, 0, {drum: 1}], ['globe', -17, 13],
@@ -56,8 +60,21 @@ export const MAPS = [
     trees: [[-23, -17], [23, -10.6], [-15, 3.6], [6, 3.4], [-6.6, 13.6], [15.6, 17.2], [-23, 13], [9.6, -9.8]], tk: 'pine',
     men: [[-2, -12.2, .3, 0, 0], [4.4, -4, -.6, 5, 3], [12.6, 6.2, -.9, 1, 5], [-11.4, 4, .5, 2, 7], [-19.8, 10.6, 1.2, 6, 1], [17.8, .4, -1.3, 4, 4], [7.6, 9.6, -.3, 3, 8], [-17.6, -12.6, .6, 8, 2], [-14.4, 17.2, .3, 0, 6], [22.4, -8, -1.2, 1, 1], [.6, 1.6, .2, 5, 0]],
     pads: [[-9, 2.4], [17.4, -15.4, 1], [-17.3, -15.4], [-1, -15.2], [20.2, -1.8], [-5.2, 15], [-17, 13], [15, 10.6], [10, 3.4, 2.2], [2, -8.8], [-20.8, 5.8], [3.4, 2.6], [5.4, 15.2], [22, 14.6], [-12.4, -11.4], [12.6, -6.6]],
-    spawn: [[-22, -14], [21.8, -13], [-19, 18], [22.4, 18], [6.6, -17.6], [-21.8, 1.4], [3.4, 16.4], [12.4, -14.6]]},
+    spawn: [[-22, -14], [21.8, -13], [-19, 18], [22.4, 18], [6.6, -17.6], [-21.8, 1.4], [3.4, 16.4], [12.4, -14.6]],
+    more: {props: [['gift', -16.4, -11.4, 0, {s: 1.9, c: 3}], ['low', 2.6, -7.6, 1], ['gift', -6.6, 3.2, 0, {s: 1.6, c: 2}], ['low', -20.2, 1.6], ['gift', 8.4, -17.4, 0, {s: 2.1, c: 1}], ['low', 19.8, 2.2], ['tall', -13, 14.2], ['tramp', 24.2, 3.9], ['bush', -20.6, -5.6], ['gifth', 15.8, .6, 0, {c: 3}]], men: [[-25.2, -4.8, 1, 3, 3], [-2.8, 3.6, .3, 7, 5]], pads: [[-15.8, 9.4], [22.2, -7.4], [-5.8, -5.2], [6.4, 8.6]]}},
 ];
+
+// The maps were drawn on a smaller field. This moves everything apart, so there is room to run between things.
+// What stands by the edge stays by the edge, and what belongs together stays together. 'more' is already in the new places
+const WIDER = [7, 6], EDGE = 6, SMALL = {crate: 1, gift: 1}, DECKS = {house: 1, shop: 1, stage: 1, hboat: 1, net: 1, bus: 1, jetty: 1, tower: 1, gift: 1};
+for (const m of MAPS) {
+  const f = [1, 3].map((k, i) => { const q = m.b[k] - EDGE; return v => r2(Math.abs(v) <= q ? v * (q + WIDER[i]) / q : v + Math.sign(v) * WIDER[i]); }), [X, Z] = f, done = [], by = (a, x, z) => [r2(a.nx + x - a.x), r2(a.nz + z - a.z)];
+  m.props = m.props.map(([k, x, z, ...o]) => { const a = done.find(a => (k === 'stairs' && a.k === 'jetty') || (SMALL[k] && SMALL[a.k] && hyp(a.x - x, a.z - z) < 2.4)), [nx, nz] = a ? by(a, x, z) : [X(x), Z(z)]; done.push({k, x, z, nx, nz}); return [k, nx, nz, ...o]; });
+  m.pads = m.pads.map(([x, z, y]) => { const a = y ? done.filter(a => DECKS[a.k] && hyp(a.x - x, a.z - z) < 3).sort((a, b) => hyp(a.x - x, a.z - z) - hyp(b.x - x, b.z - z))[0] : null; return [...(a ? by(a, x, z) : [X(x), Z(z)]), y]; });
+  for (const k of ['trees', 'men', 'spawn']) m[k] = m[k].map(([x, z, ...o]) => [X(x), Z(z), ...o]); m.hero = [X(m.hero[0]), Z(m.hero[1]), m.hero[2]]; if (m.ice) m.ice = [X(m.ice[0]), X(m.ice[1]), Z(m.ice[2]), Z(m.ice[3])];
+  if (m.lane) m.lane = {x: X(m.lane.x), z0: Z(m.lane.z0), z1: Z(m.lane.z1), e: Z(m.lane.e)}; if (m.ter) m.ter = m.ter.map(([x, z, w, d, h]) => { const x0 = X(x - w / 2), x1 = X(x + w / 2), z0 = Z(z - d / 2), z1 = Z(z + d / 2); return [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h]; });
+  for (const k in m.more || {}) m[k] = m[k].concat(m.more[k]); m.b = [m.b[0] - WIDER[0], m.b[1] + WIDER[0], m.b[2] - WIDER[1], m.b[3] + WIDER[1]];
+}
 
 // ---------------- what each thing is made of, for bumping, climbing and stopping snowballs ----------------
 // b(x, z, width, depth, top, bottom, extra) and c(x, z, radius, top, bottom, extra), measured from the thing itself
@@ -109,7 +126,7 @@ export function moveMap(t) { for (const s of SPIN) { const a = s.a + t * s.w; s.
 export function carousel(p, dt) { if (!SPIN.length || p.y > 1.2) return 0; const s = SPIN[0], dx = p.x - s.x, dz = p.z - s.z; if (p.y < .3 || dx * dx + dz * dz > s.pr * s.pr) return 0; const a = s.w * dt, c = Math.cos(a), n = Math.sin(a); p.x = s.x + dx * c + dz * n; p.z = s.z - dx * n + dz * c; return a; } // standing on it turns you with it
 export const onIce = (x, z) => { const i = cur.m.ice; return !!i && x > i[0] && x < i[1] && z > i[2] && z < i[3]; };
 // the giant snowball of Tea Hills. null while it is not rolling; warn: seconds until it comes
-export function laneBall(t) { const L = cur.m.lane; if (!L || t < 0) return null; const u = t % LANE.every, k = u - LANE.warn; if (t < LANE.every - 6 || k < 0) return t >= LANE.every - 6 ? {warn: -k, x: L.x} : null; if (k > LANE.run) return null; const z = L.z0 + (L.z1 - L.z0 + 4) * Math.pow(k / LANE.run, 1.35), h = floorRaw(L.x, z), hop = z > -4.5 && z < -.2 ? Math.max(0, .9 - (z + 4.5) * (z + 4.5) * .1) : 0; return {x: L.x, z, y: Math.max(h, hop) + LANE.r, r: LANE.r, n: Math.floor(t / LANE.every)}; }
+export function laneBall(t) { const L = cur.m.lane; if (!L || t < 0) return null; const u = t % LANE.every, k = u - LANE.warn; if (t < LANE.every - 6 || k < 0) return t >= LANE.every - 6 ? {warn: -k, x: L.x} : null; if (k > LANE.run) return null; const z = L.z0 + (L.z1 - L.z0 + 4) * Math.pow(k / LANE.run, 1.35), h = floorRaw(L.x, z), hop = z > L.e && z < L.e + 4.3 ? Math.max(0, .9 - (z - L.e) * (z - L.e) * .1) : 0; return {x: L.x, z, y: Math.max(h, hop) + LANE.r, r: LANE.r, n: Math.floor(t / LANE.every)}; }
 const floorRaw = (x, z) => { let h = 0; for (const b of BOX) if (b.ground && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = Math.max(h, b.y1); return h; };
 
 // ---------------- bumping into things ----------------
@@ -190,7 +207,7 @@ export function findPath(x0, z0, x1, z1) {
   sn++; const heap = [], push = (k, f) => { heap.push([f, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = i * 2 + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
   const H = k => { const dx = Math.abs(k % GW - ti), dy = Math.abs((k / GW | 0) - tj); return (Math.max(dx, dy) + .414 * Math.min(dx, dy)) * 1.02; }; stamp[S] = sn; g[S] = 0; came[S] = -1; push(S, H(S)); let ok = false, n = 0;
-  while (heap.length && n++ < 40000) {
+  while (heap.length && n++ < 90000) {
     const [f, k] = pop(); if (k === T) { ok = true; break; } if (f > g[k] + H(k) + 1e-4) continue; const i = k % GW, j = k / GW | 0;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= GW || y >= GH) continue; const q = y * GW + x; if (grid[q] || !stepOk(k, q) || (a && b && (grid[j * GW + x] || grid[y * GW + i] || !stepOk(k, j * GW + x) || !stepOk(k, y * GW + i)))) continue; const c = g[k] + (a && b ? 1.414 : 1); if (stamp[q] !== sn || c < g[q]) { stamp[q] = sn; g[q] = c; came[q] = k; push(q, c + H(q)); } }
   }
